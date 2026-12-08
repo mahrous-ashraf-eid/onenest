@@ -1,0 +1,21 @@
+import{test,before,after}from'node:test';import assert from'node:assert/strict';import{fixtureDatabaseDir}from'./fixture-database.mjs';process.env.PG_PORT='5685';process.env.PG_DATA_DIR=fixtureDatabaseDir();const{bootDb}=await import('../src/db.mjs');const{Repo}=await import('../src/repo.mjs');const{createApp}=await import('../src/server.mjs');let pools,server,base;before(async()=>{pools=await bootDb({fresh:true,owner:true});server=createApp(new Repo(pools),{rateLimitMax:2000});await new Promise(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+server.address().port});after(async()=>{server.closeAllConnections();await new Promise(r=>server.close(r));await pools.stop()});const call=async(path,token,body,method=body?'POST':'GET')=>{const r=await fetch(base+path,{method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})});return{status:r.status,data:await r.json()}};const signup=async tag=>(await call('/api/signup',null,{email:tag+'@fixture.test',password:'fixture-only',businessName:'متجر وهمي'})).data;test('new shopper inbound reopens only its own thread, not duplicates or system notes',async()=>{
+ const a=await signup('reopenowner'),root='/api/tenants/'+a.tenantId;
+ const ch=await call(root+'/channels',a.token,{name:'Fixture'}),other=await call(root+'/channels',a.token,{name:'Other'});
+ const inbound=async(c,eventId,extra={})=>{const r=await fetch(base+'/api/channels/'+c.channel.id+'/inbound',{method:'POST',headers:{'content-type':'application/json','x-channel-key':c.secret},body:JSON.stringify({customerName:'عميل وهمي',body:'مرحبا',eventId,...extra})});return{status:r.status,data:await r.json()}};
+ const first=await inbound(ch.data,'first');assert.equal(first.status,201);const cid=first.data.conversationId,path=root+'/inbox/conversations/'+cid;
+ const status=async()=>(await call(root+'/inbox/conversations',a.token)).data.conversations.find(x=>x.id===cid).status;
+ const close=async()=>assert.equal((await call(path+'/state',a.token,{status:'resolved',expectedStatus:'open'})).status,200);
+ await close();assert.equal((await inbound(ch.data,'first')).data.duplicate,true);assert.equal(await status(),'resolved');
+ await call(path+'/notes',a.token,{body:'داخلية'});assert.equal(await status(),'resolved');
+ assert.equal((await inbound(other.data,'wrong',{conversationId:cid})).status,404);assert.equal(await status(),'resolved');
+ const next=await inbound(ch.data,'next',{conversationId:cid});assert.equal(next.status,201);assert.equal(await status(),'open');
+ await close();
+ await pools.adminPool.query("insert into inbox_messages(id,tenant_id,conversation_id,direction,body,external_event_id,message_origin) values('msg_system_fixture',$1,$2,'inbound','system','sys-fixture','system')",[a.tenantId,cid]);assert.equal(await status(),'resolved');
+ assert.equal((await inbound(ch.data,'next',{conversationId:cid})).data.duplicate,true);assert.equal(await status(),'resolved');
+ const sim=await call(root+'/inbox/simulate',a.token,{customerName:'محاكاة',body:'أهلًا',eventId:'sim-first'});assert.equal(sim.status,201);const sp=root+'/inbox/conversations/'+sim.data.conversationId;
+ assert.equal((await call(sp+'/state',a.token,{status:'resolved',expectedStatus:'open'})).status,200);
+ assert.equal((await call(root+'/inbox/simulate',a.token,{body:'تحديث',eventId:'sim-next',conversationId:sim.data.conversationId})).status,201);
+ assert.equal((await call(root+'/inbox/conversations',a.token)).data.conversations.find(x=>x.id===sim.data.conversationId).status,'open');
+ const rights=await pools.adminPool.query("select has_function_privilege('wakeel_app','reopen_conversation_on_shopper_message()','execute') permitted");assert.equal(rights.rows[0].permitted,false);
+ const pol=await pools.adminPool.query("select count(*)::int n from pg_policies where tablename='conversations' and policyname like 'channel%' and cmd in('UPDATE','ALL')");assert.equal(pol.rows[0].n,0);
+});

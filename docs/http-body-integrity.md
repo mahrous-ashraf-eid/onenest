@@ -1,0 +1,11 @@
+# HTTP body integrity
+
+The shared JSON and Meta/store webhook readers collect bounded bytes before one strict UTF-8 decode. Decoding each transport chunk independently can corrupt an Arabic character or emoji split between chunks, even though the original request was valid UTF-8. For signed webhook payloads, that also changes the text used by the existing HMAC check.
+
+The 100 KiB byte limit remains enforced while reading. Invalid UTF-8 is rejected with400 before repository handling. The raw reader preserves an initial UTF-8 BOM rather than silently removing it, so the existing HMAC code sees its bytes too. JSON parsing retains its existing behavior; a BOM-prefixed JSON document is not silently normalized into accepted JSON.
+
+The transport regression uses actual loopback HTTP requests with delayed byte chunks. It covers split Arabic/emoji JSON, every byte boundary of that fixture, both signature routes, invalid UTF-8, oversized input and BOM preservation. Its repository double verifies the exact HTTP boundary, not a provider's real ingress. Existing database-backed Meta/store/channel tests are run separately in the same focused ledger. No live provider request, credential use or deployment occurs.
+
+The compatible AI client's response reader had the same per-chunk decoding issue. It now buffers at most 1 MiB of response bytes and decodes once with strict UTF-8. Its response cap counts bytes rather than JavaScript string length. An invalid response encoding is an error instead of a corrupted caption. Incoming stream errors reject the call. Loopback-only tests exercise split Arabic/emoji, invalid UTF-8 and a response above 1 MiB that was below the old code-unit cap. This is disconnected provider-client correctness, not authorization to connect or evaluate a real model. Provider selection, endpoint checks, DNS pinning, timeout, request schema and billing/refund semantics are unchanged.
+
+A follow-up abrupt-disconnect regression sends response headers and partial JSON, then drops the socket. The compatible client must reject within a bounded wait, return no partial caption and make exactly one request. It passes against the response error listener added above and fails against the earlier reader that left a mid-response drop unresolved. This is transport proof with a local server, not a live provider availability or refund guarantee.

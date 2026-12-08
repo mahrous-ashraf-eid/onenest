@@ -1,0 +1,79 @@
+/* OneNest UX polish: merchant-facing cleanup, loaded last. Dev notes move behind one "details" toggle. */
+.devNote{display:none!important}
+body.showDemoInfo .devNote{display:block!important}
+.demoRibbon{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:6px 14px;margin:0 0 12px;border-radius:10px;font-size:13px;background:var(--hd-warn-bg,#f3e6c4);color:var(--hd-text,#1f2a24);border:1px solid rgba(0,0,0,.08)}
+[data-theme="dark"] .demoRibbon{background:#3a3320;color:#f1e8cf;border-color:rgba(255,255,255,.12)}
+.demoRibbon button{width:auto;margin:0;padding:3px 12px;font-size:12px;border-radius:999px;background:transparent;border:1px solid currentColor;color:inherit}
+/* one compact sticky header row */
+.mainHead{margin-bottom:12px;padding:8px 0;gap:8px;flex-wrap:nowrap;background:var(--hd-bg,var(--bg,inherit))}
+.mainHead>div:first-child{display:flex;align-items:center;gap:10px;min-width:0}
+.mainHead h1{font-size:17px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+#userEmail{display:none}
+.mainHead .tenantSel{width:auto;max-width:160px;padding:4px 8px;font-size:13px;margin:0}
+.headRight{flex-wrap:nowrap;gap:6px}
+.mainHead .hdrCampaign{padding:6px 14px;white-space:nowrap}
+.headToggles{display:flex;gap:6px}
+@media (max-width:700px){
+  .mainHead .hdrCampaign{display:none}
+  .mainHead .tenantSel{max-width:120px}
+  .mainHead h1{max-width:34vw;font-size:15px}
+}
+/* home: numbers first, platform connection card below */
+#view-overview{display:flex;flex-direction:column}
+#view-overview>*{order:5}
+#view-overview>.nabihContext{order:99}
+#view-overview>.ovPeriods{order:1}
+#view-overview>.ovPeriodNote{order:2}
+#view-overview>.statsGrid{order:3}
+#view-overview>#obBanner{order:4}
+#view-overview>.ovGrid{order:6}
+#view-overview>#ovChartCard{order:7}
+#view-overview>#homeConnections{order:8}
+/* Nabih section strip: slim, last on each page */
+.view{display:flex;flex-direction:column}
+.view>.nabihContext{order:99;margin-top:14px;padding:6px 12px;font-size:13px;opacity:.9}
+.view>.nabihContext summary{cursor:pointer}
+.view>*{order:5}
+.view>.nabihContext{order:99}
+/* links get the brand colour, not browser blue */
+.view a:not(.navItem){color:var(--acc,#1f5a43);text-decoration:underline;text-underline-offset:3px}
+[data-theme="dark"] .view a:not(.navItem){color:#8fd6b0}
+/* reload and filter buttons become small pills */
+.view button.ghost{width:auto}
+.mut.small,.mut.fs12{line-height:1.6}
+@media (max-width:700px){
+  .view .card{padding:14px}
+  .view button{min-height:42px}
+}
+.qrWrap,.codWrap{margin-top:10px}.qrPair{display:inline-flex;gap:2px}.qrChip{padding:6px 12px}.qrDel{padding:6px 9px;min-width:0}.codRow{align-items:center;gap:8px}.qrWrap details input,.qrWrap details textarea{display:block;width:100%;margin:6px 0}
+.codRow input{width:20px;height:20px;flex:none;margin:0}.assignSel{max-width:260px}
+.aurRule{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--hd-line,#e6e1d4)}
+.aurRule.off .aurRuleMain{opacity:.6}
+.aurRuleMain{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 260px}
+.aurRuleBtns{gap:6px}
+.aurForm{margin-top:14px}
+.aurSimRow{align-items:flex-end}
+.aurDecision{padding:8px 0;border-top:1px solid var(--hd-line,#e6e1d4)}
+.trialChips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.trialChip{border-radius:999px;padding:6px 14px}
+.advancedBox{margin-top:14px}.advancedBox>summary{cursor:pointer;font-weight:700;padding:10px 4px}
+.videoSlot{display:grid;gap:4px;place-items:center;text-align:center;min-height:90px;border:1px dashed var(--line,#bbb);border-radius:12px;padding:14px;margin:10px 0}
+.supportBox{margin-top:18px;padding:14px;border-radius:12px;border:1px solid var(--line,#ddd)}
+.govGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}.govRow{border:1px solid var(--hd-line,#ddd);border-radius:10px;padding:4px 8px;font-size:13px}
+.fieldHint{display:block;margin:2px 0 8px}.orderHead span[title]{cursor:help;text-decoration:underline dotted}
+[data-theme="dark"] .adsChip.on,[data-theme="dark"] #view-ads .adsTabs button.on{background:var(--hd-accent-strong);color:var(--hd-on-accent)}
+[data-theme="dark"] .homeConnectCard .pill.warn,[data-theme="dark"] .homeStoreCard .pill.warn{color:#0B1220}
+[data-theme="dark"] #view-tasks .tkRow,[data-theme="dark"] #view-tasks .tkSegCard{background:var(--hd-panel-2);color:var(--hd-text)}
+.helpTop{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}.helpTop input{max-width:320px;width:100%}
+.helpGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:10px 0 18px}
+.helpCard{display:flex;flex-direction:column;gap:4px;text-align:start;border:1px solid var(--hd-line,#ddd);background:var(--hd-panel,#fff);color:var(--hd-text);border-radius:16px;padding:14px;cursor:pointer;font:inherit}
+.helpDlg{max-width:520px;width:92vw;border:1px solid var(--hd-line,#ddd);border-radius:18px;background:var(--hd-panel,#fff);color:var(--hd-text);padding:18px}.helpDlg::backdrop{background:rgba(0,0,0,.45)}.helpDlgHead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sideBottom .drawerBalance,.sideBottom .drawerUser{background:#FBF8F0;color:#173D2E;border:1px solid #B5A583}
+.sideBottom .drawerBalance b,.sideBottom .drawerUser b{color:#173D2E}.sideBottom .drawerUser .mut{color:#4A5A50}
+.sideBottom .drawerBalance:hover,.sideBottom .drawerUser:hover{background:#FFFFFF}
+[data-theme="dark"] .sideBottom .drawerBalance,[data-theme="dark"] .sideBottom .drawerUser{background:#1A2540;color:#EEF2FA;border-color:#4A5F8F}
+[data-theme="dark"] .sideBottom .drawerBalance b,[data-theme="dark"] .sideBottom .drawerUser b{color:#FFFFFF}[data-theme="dark"] .sideBottom .drawerUser .mut{color:#B8C5DD}
+[data-theme="dark"] .sideBottom .drawerBalance:hover,[data-theme="dark"] .sideBottom .drawerUser:hover{background:#24335A}
+.calUpcoming{margin:10px 0 14px}.calUpcoming h3{margin:0 0 8px;font-size:16px}.upList{list-style:none;margin:0;padding:0;display:grid;gap:8px}.upList .calItem{width:100%;text-align:start;display:flex;justify-content:space-between;gap:10px}
+.emptyNote{padding:14px;border:1px dashed var(--hd-line,#cfd6c8);border-radius:12px;text-align:center}
+#calModeBtns{display:inline-flex;gap:0}#calModeBtns button{border-radius:0}#calModeBtns button.on{background:var(--hd-accent,#0f5c3a);color:#fff}
+.upList .calItem small{font-size:13px;opacity:.85;white-space:nowrap}.upList .calItem span{font-weight:700;font-size:15px}

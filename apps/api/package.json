@@ -1,0 +1,21 @@
+{
+  "name": "@wakeel/api",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.mjs",
+    "test": "node --test test/*.test.mjs",
+    "backup": "node scripts/current-backup.mjs create",
+    "backup:decrypt": "node scripts/current-backup.mjs decrypt",
+    "backup:nightly": "node scripts/nightly-backup.mjs",
+    "test:release": "node scripts/release-regression.mjs"
+  },
+  "dependencies": {
+    "sharp": "0.35.5",
+    "pg": "8.20.0"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^25.18.1",
+    "embedded-postgres": "^18.7.0-beta.19"
+  }
+}

@@ -1,0 +1,17 @@
+import{test}from'node:test';import assert from'node:assert/strict';import puppeteer from'puppeteer-core';import{fixtureDatabaseDir}from'./fixture-database.mjs';process.env.PG_PORT='5698';process.env.PG_DATA_DIR=fixtureDatabaseDir();
+const{bootDb}=await import('../src/db.mjs');const{Repo}=await import('../src/repo.mjs');const{createApp}=await import('../src/server.mjs');
+test('ads tabs and template editor: save, reload, chips, naming preview, sample toggle, no launch control',async()=>{const pools=await bootDb({fresh:true,owner:true}),app=createApp(new Repo(pools),{rateLimitMax:100000});let browser;try{await new Promise(r=>app.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+app.address().port;const s=await(await fetch(base+'/api/signup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:'adsui@fixture.test',password:'fixture-only',businessName:'UI'})})).json();
+ browser=await puppeteer.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});const p=await browser.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.setViewport({width:1100,height:900});
+ await p.evaluateOnNewDocument((t,n)=>{sessionStorage.setItem('wk_token',t);sessionStorage.setItem('wk_tenant',n);localStorage.setItem('wk_lang','ar');},s.token,s.tenantId);await p.goto(base+'/index.html',{waitUntil:'domcontentloaded'});await p.evaluate(()=>showView('ads'));
+ await p.waitForSelector('#adsCampaigns table');assert.equal(await p.$eval('#adsCampaigns tbody tr td',e=>e.textContent.includes('ميتا')),true);
+ await p.click('#adsSampleTog');await p.waitForFunction(()=>document.querySelectorAll('#adsCampaigns tbody tr').length===3);
+ await p.click('[data-ads-tab="settings"]');await p.waitForSelector('#adsName');assert.equal(await p.$eval('#adsPick',e=>e.options.length),3);
+ await p.$eval('#adsName',e=>{e.value=''});await p.type('#adsName','عرض الجمعة');await p.$eval('#adsDaily',e=>{e.value=''});await p.type('#adsDaily','750');
+ await p.click('[data-ads-chip="countries"][data-v="SA"]');await p.click('[data-ads-chip="placements"][data-v="messenger"]');await p.click('#adsEn-addMusic');await p.click('[data-ads-token="number"]');
+ assert.match(await p.$eval('#adsNm',e=>e.value),/\{number\}$/);assert.match(await p.$eval('#adsNmPrev',e=>e.textContent),/01/);
+ await p.click('#adsSave');await p.waitForFunction(()=>document.getElementById('adsMsg')&&document.getElementById('adsMsg').textContent.length>0);
+ await p.reload({waitUntil:'domcontentloaded'});await p.evaluate(()=>showView('ads'));await p.click('[data-ads-tab="settings"]');await p.waitForSelector('#adsName');
+ assert.equal(await p.$eval('#adsName',e=>e.value),'عرض الجمعة');assert.equal(await p.$eval('#adsDaily',e=>e.value),'750');assert.equal(await p.$eval('#adsEn-addMusic',e=>e.checked),true);assert.equal(await p.$$eval('[data-ads-chip="countries"].on',e=>e.map(x=>x.dataset.v).sort().join()),'EG,SA');assert.equal(await p.$$eval('[data-ads-chip="placements"].on',e=>e.length),3);
+ await p.$eval('#adsAgeMax',e=>{e.value='18'});await p.click('#adsSave');await p.waitForFunction(()=>document.getElementById('adsMsg').textContent.length>0&&!/اتحفظ/.test(document.getElementById('adsMsg').textContent));
+ assert.equal(await p.$$eval('#adsSettings button',b=>b.filter(x=>!x.dataset.adsPill&&/launch|إطلاق|انشر/i.test(x.textContent)).length),0,'no launch control');assert.deepEqual(errs,[]);
+}finally{await browser?.close();app.closeAllConnections?.();app.close();await pools.stop();}});

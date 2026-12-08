@@ -1,0 +1,9 @@
+{
+  "appId": "eg.onenest.app",
+  "appName": "OneNest",
+  "webDir": "www",
+  "backgroundColor": "#f4f0e6",
+  "server": { "androidScheme": "https", "cleartext": false },
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "always" }
+}

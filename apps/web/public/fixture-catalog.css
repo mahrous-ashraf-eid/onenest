@@ -1,0 +1,8 @@
+.fixture{max-width:760px;margin:0 auto;padding:24px 16px 64px}.fixture header{display:flex;justify-content:space-between;align-items:center}.fixture h1{font-size:1.7rem;line-height:1.5}.fixture .notice{border:1px solid #8a6c2b;border-radius:12px;padding:16px;background:#fff4d4;color:#483407}.fixture .card{padding:18px;margin:20px 0;border:1px solid #d2d9e3;border-radius:14px;background:var(--surface,#fff);color:var(--text,#172033)}.fixture label{display:block;margin:14px 0 6px}.fixture input,.fixture select,.fixture textarea{display:block;width:100%;box-sizing:border-box;max-width:100%;margin-bottom:12px}.fixture button{margin:6px 4px;white-space:normal;min-height:42px}.fixtureRow{padding:10px 0;border-top:1px solid #d2d9e3;overflow-wrap:anywhere}.fixtureRow h3{font-size:1.05rem}.fixture p{line-height:1.7;overflow-wrap:anywhere}#status{min-height:26px;color:#83510a}#reportId{font-size:.8rem}@media(max-width:420px){.fixture{padding:18px 12px 48px}.fixture .card{padding:14px}.fixture h1{font-size:1.45rem}}
+
+.fixture header #lang{width:auto;min-width:100px}.fixture header a{max-width:55%}.fixture{font-family:Arial,sans-serif}
+
+#snapshotRows fieldset{min-width:0;border:1px solid #d2d9e3;border-radius:10px;padding:12px;margin:12px 0}#snapshotRows fieldset label:first-child{margin-top:0}
+#snapshotPreview bdi{display:block;direction:ltr;text-align:start;overflow-wrap:anywhere}
+.fixture #allowEmptySnapshot{display:inline-block;width:20px;height:20px;vertical-align:middle;margin:8px}
+#report h4{margin-bottom:6px}#report bdi{display:block;direction:ltr;text-align:start}#freshness{border-inline-start:3px solid #8a6c2b;padding-inline-start:10px}

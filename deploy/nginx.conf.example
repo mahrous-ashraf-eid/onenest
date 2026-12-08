@@ -1,0 +1,90 @@
+# Include only after operator replaces CHANGE_ME and provisions certificates.
+# This template assumes nginx is the ONLY trusted proxy and backend8787 is private.
+# Do not proxy to the app until DB/backup/security/launch gates are satisfied.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name CHANGE_ME_DOMAIN;
+    access_log off;
+    # Never redirect authorization material received over an invalid HTTP callback.
+    location ~ ^/connect/callback/(facebook-business|instagram-login)$ {
+        access_log off;
+        error_log /dev/null;
+        return 400;
+    }
+    # Verification tokens are query credentials. Reject the entire Meta webhook
+    # subtree on HTTP, including malformed suffixes, rather than reflecting it.
+    location ~ ^/webhooks/meta(?:/|$) {
+        access_log off;
+        error_log /dev/null;
+        return 400;
+    }
+    location / { return 308 https://CHANGE_ME_DOMAIN$request_uri; }
+}
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name CHANGE_ME_DOMAIN;
+    ssl_certificate /etc/onenest/tls/fullchain.pem;
+    ssl_certificate_key /etc/onenest/tls/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    server_tokens off;
+    client_max_body_size 100k;
+    client_body_timeout 15s;
+    # No query strings, bodies, cookies, tokens or tenant paths in access logs.
+    access_log off;
+    # Error logs can include request URLs. Retain privately under operator policy.
+    error_log /var/log/nginx/onenest-error.log warn;
+    # Callback URLs contain one-use authorization material. Suppress only this
+    # location's error log too: nginx upstream failures include the full URL.
+    # Operational tradeoff: callback faults need sanitized app/status monitoring.
+    # This does not cover CDN/APM/global parse/TLS/crash logs or authorize OAuth.
+    location ~ ^/connect/callback/(facebook-business|instagram-login)$ {
+        access_log off;
+        error_log /dev/null;
+        proxy_pass http://127.0.0.1:8787;
+        proxy_http_version 1.1;
+        proxy_set_header Host CHANGE_ME_DOMAIN;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header Connection "";
+        proxy_connect_timeout 5s;
+        proxy_send_timeout 40s;
+        proxy_read_timeout 40s;
+        proxy_cache off;
+        proxy_intercept_errors off;
+    }
+    # Match a boundary-delimited subtree, not /webhooks/metadata. nginx matches
+    # normalized URI paths; descendants and trailing slashes are included so
+    # malformed/encoded suffixes do not fall back to URL-bearing diagnostics.
+    # No application route, signature or response semantics are changed.
+    location ~ ^/webhooks/meta(?:/|$) {
+        access_log off;
+        error_log /dev/null;
+        proxy_pass http://127.0.0.1:8787;
+        proxy_http_version 1.1;
+        proxy_set_header Host CHANGE_ME_DOMAIN;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header Connection "";
+        proxy_connect_timeout 5s;
+        proxy_send_timeout 40s;
+        proxy_read_timeout 40s;
+        proxy_cache off;
+        proxy_intercept_errors off;
+    }
+    location / {
+        proxy_pass http://127.0.0.1:8787;
+        proxy_http_version 1.1;
+        proxy_set_header Host CHANGE_ME_DOMAIN;
+        proxy_set_header X-Forwarded-Proto https;
+        # Replace, never append, the untrusted client header. App uses final value.
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header Connection "";
+        proxy_connect_timeout 5s;
+        proxy_send_timeout 40s;
+        proxy_read_timeout 40s;
+        proxy_cache off;
+        proxy_intercept_errors off;
+    }
+}

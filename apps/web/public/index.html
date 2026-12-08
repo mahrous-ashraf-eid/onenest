@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="docTitle">OneNest | وان نيست</title>
+<link rel="stylesheet" href="hd-tokens.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="/brand-onenest/app-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#224a3f">
+<link rel="apple-touch-icon" href="/brand-onenest/pwa-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="onenest-brand.css">
+<link rel="stylesheet" href="ux-polish.css">
+<link rel="stylesheet" href="nabih-lab.css">
+<link rel="stylesheet" href="tasks.css">
+</head>
+<body>
+
+<div id="authView">
+  <div class="card authCard">
+    <h1 class="authBrand" data-i18n-html="brand"><img class="oneNestSymbol green" src="/brand-onenest/symbol-green.png" alt=""><img class="oneNestSymbol ivory" src="/brand-onenest/symbol-ivory.png" alt=""><span class="oneNestWord" dir="ltr">OneNest</span></h1>
+    <p class="mut" data-i18n="authSub">كل أعمالك بتكبر في مكان واحد</p>
+    <div class="tabs">
+      <button id="tabLogin" class="on" data-action="showTab" data-tab="login" data-i18n="tabLogin">تسجيل الدخول</button>
+      <button id="tabSignup" data-action="showTab" data-tab="signup" data-i18n="tabSignup">حساب جديد</button>
+    </div>
+    <div id="loginForm">
+      <input id="liEmail" type="email" placeholder="الإيميل" data-i18n-ph="emailPh" dir="ltr">
+      <input id="liPass" type="password" placeholder="كلمة السر" data-i18n-ph="pass">
+      <button data-action="doLogin" data-i18n="loginBtn">دخول</button>
+    </div>
+    <div id="signupForm" class="hidden">
+      <input id="suName" placeholder="اسمك (اختياري)" data-i18n-ph="suName">
+      <input id="suBiz" placeholder="اسم النشاط التجاري" data-i18n-ph="suBiz">
+      <input id="suEmail" type="email" placeholder="الإيميل" data-i18n-ph="emailPh" dir="ltr">
+      <input id="suPass" type="password" placeholder="كلمة السر (8 حروف على الأقل)" data-i18n-ph="suPass">
+      <button data-action="doSignup" data-i18n="signupBtn">إنشاء الحساب</button>
+    </div>
+    <p class="mut legalLink"><a href="/legal.html" target="_blank" rel="noopener">الخصوصية والشروط (مسودة)</a></p>
+    <div id="changePassForm" class="hidden">
+      <p class="mut" data-i18n="cpNote">حساب مُوفَّر: تغيير كلمة السر المؤقتة إجباري قبل أي استخدام.</p>
+      <input id="cpCur" type="password" placeholder="كلمة السر المؤقتة" data-i18n-ph="cpCur">
+      <input id="cpNew" type="password" placeholder="كلمة السر الجديدة (8 أحرف على الأقل)" data-i18n-ph="cpNew">
+      <button data-action="doChangePassword" data-i18n="cpBtn">تغيير كلمة السر والمتابعة</button>
+    </div>
+    <div id="authMsg" class="msg"></div>
+    <div class="authToggles">
+      <button class="hd-iconbtn" id="langToggle" type="button" aria-label="Language">EN</button>
+      <button class="hd-iconbtn" id="themeToggle" type="button" aria-label="Theme">☾</button>
+    </div>
+  </div>
+</div>
+
+<div id="dashView" class="hidden shell">
+  <aside class="side">
+    <div class="mBar">
+      <button class="hd-iconbtn navBurger" id="navBurger" type="button" aria-label="فتح قائمة الأقسام" data-i18n-aria="burgerAria" aria-expanded="false" aria-controls="navWrap" data-action="toggleDrawer">☰</button>
+      <a class="hd-brand sideBrand" href="#" data-action="showView" data-view="overview" data-i18n-html="brand"><img class="oneNestSymbol green" src="/brand-onenest/symbol-green.png" alt=""><img class="oneNestSymbol ivory" src="/brand-onenest/symbol-ivory.png" alt=""><span class="oneNestWord" dir="ltr">OneNest</span></a>
+    </div>
+    <div class="navWrap" id="navWrap"><button class="hd-iconbtn drawerClose" id="drawerClose" type="button" aria-label="إغلاق قائمة الأقسام" data-i18n-aria="drawerCloseAria" data-action="toggleDrawer">✕</button><button class="navCue" id="navCueNext" type="button" aria-label="أقسام إضافية" data-i18n-aria="navCueAria" data-action="navScroll">‹</button><nav class="sideNav">
+      <button class="navItem on" data-action="showView" data-view="overview"><svg class="ic" aria-hidden="true" data-icon="house"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="1.8"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />  <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg><span data-i18n="vOverview">الرئيسية</span></button>
+      <button class="navItem" data-action="showView" data-view="inbox"><svg class="ic" aria-hidden="true" data-icon="message-circle"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="1.8"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg><span data-i18n="vInbox">محادثة</span></button>
+      <button class="navItem" data-action="showView" data-view="comments"><svg class="ic" aria-hidden="true" data-icon="message-square-text"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="1.8"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" />  <path d="M7 11h10" />  <path d="M7 15h6" />  <path d="M7 7h8" /></svg><span data-i18n="vComments">التعليقات</span></button>
+      <button class="navItem" data-action="showView" data-view="orders"><svg class="ic" aria-hidden="true" data-icon="shopping-bag"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="1.8"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M16 10a4 4 0 0 1-8 0" />  <path d="M3.103 6.034h17.794" />  <path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z" /></svg><span data-i18n="vOrders">الأوردرات</span></button>
+      <button class="navItem" data-action="showView" data-view="products"><svg class="ic" aria-hidden="true" data-icon="package"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="1.8"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />  <path d="M12 22V12" />  <polyline points="3.29 7 12 12 20.71 7" />  <path d="m7.5 4.27 9 5.15" /></svg><span data-i18n="vProducts">المنتجات</span></button>
+      <button class="navItem" data-action="showView" data-view="ads"><svg class="ic" aria-hidden="true" data-icon="megaphone"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="1.8"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" />  <path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" />  <path d="M8 6v8" /></svg><span data-i18n="vAds">الإعلانات</span></button>
+      <button class="navItem" data-action="showView" data-view="calendar"><svg class="ic" aria-hidden="true" data-icon="calendar-days"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="1.8"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M8 2v3" />  <path d="M16 2v3" />  <rect x="3" y="3" width="18" height="18" rx="2" />  <path d="M3 9h18" />  <path d="M8 13h.01" />  <path d="M12 13h.01" />  <path d="M16 13h.01" />  <path d="M8 17h.01" />  <path d="M12 17h.01" />  <path d="M16 17h.01" /></svg><span data-i18n="vCalendar">الجدولة</span></button>
+      <button class="navItem" data-action="showView" data-view="content"><svg class="ic" aria-hidden="true" data-icon="file-text"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="1.8"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />  <path d="M14 2v5a1 1 0 0 0 1 1h5" />  <path d="M10 9H8" />  <path d="M16 13H8" />  <path d="M16 17H8" /></svg><span data-i18n="vContent">المحتوى</span></button>
+      <button class="navItem" data-action="showView" data-view="assistant"><svg class="ic" aria-hidden="true" data-icon="sparkles"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="1.8"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />  <path d="M20 2v4" />  <path d="M22 4h-4" />  <circle cx="4" cy="20" r="2" /></svg><span data-i18n="vAssistant">المساعد</span></button>
+      <button class="navItem" data-action="showView" data-view="automation"><svg class="ic" aria-hidden="true" data-icon="zap"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="1.8"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></svg><span data-i18n="vAutomation">الأتمتة</span></button>
+      <button class="navItem" data-action="showView" data-view="settings"><svg class="ic" aria-hidden="true" data-icon="settings"  xmlns="http://www.w3.org/2000/svg"  width="24"  height="24"  viewBox="0 0 24 24"  fill="none"  stroke="currentColor"  stroke-width="1.8"  stroke-linecap="round"  stroke-linejoin="round">  <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />  <circle cx="12" cy="12" r="3" /></svg><span data-i18n="vSettings">الإعدادات</span></button>
+    </nav>
+    <div class="sideBottom">
+      <button class="drawerBalance" id="drawerBalance" type="button" data-action="showView" data-view="account"><span data-i18n="drawerBalanceLbl">الرصيد</span><span><b id="drawerBalanceVal">—</b> <span data-i18n="pointsUnit">نقطة</span></span></button>
+      <button class="drawerUser" type="button" data-action="showView" data-view="account" aria-label="الحساب" data-i18n-aria="vAccountAria"><span class="duAvatar" id="duAvatar">؟</span><span class="duMeta"><b id="duName">—</b><span class="mut small" id="duSub">—</span></span></button>
+    </div></div>
+  </aside>
+  <div class="drawerScrim" id="drawerScrim" data-action="toggleDrawer" aria-hidden="true"></div>
+
+  <main class="main">
+    <header class="mainHead">
+      <div><select id="tenantSel" class="tenantSel" aria-label="اختيار المتجر" data-i18n-aria="tenantSelAria"></select>
+<h1 id="bizName"></h1><span class="mut" id="userEmail"></span></div>
+      <div class="headRight">
+        <span id="previewBadge" class="pill warn hidden" data-i18n="previewBadge">معاينة هيكلية — بيانات تجريبية</span>
+        <button class="ghost hdrCampaign" data-action="showView" data-view="ads" data-i18n="adsNew">حملة جديدة</button>
+        <button class="hd-iconbtn hdrBell" id="hdrBell" type="button" aria-label="التنبيهات" data-i18n-aria="notifAria" data-action="showView" data-view="products"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="hdrBellBadge" class="pill warn hidden"></span></button>
+        <div class="headToggles">
+          <button class="hd-iconbtn" id="langToggle2" type="button" aria-label="Language">EN</button>
+          <button class="hd-iconbtn" id="themeToggle2" type="button" aria-label="Theme">☾</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="view" id="view-overview">
+<section class="card homeConnections" id="homeConnections" aria-labelledby="homeConnectTitle"><h2 id="homeConnectTitle" data-i18n="homeConnectTitle">اربط منصاتك ومتجرك</h2><p class="mut" data-i18n="homeConnectIntro">ابدأ من هنا لربط الحسابات مباشرة. إعداد ويبهوك تقني سابق منفصل، ولا تثبت هذه البطاقات حالته.</p><div class="homeConnectGrid"><details class="homeConnectCard" data-platform="facebook"><summary><span class="platformMark facebook" aria-hidden="true"><img src="/brand-platforms/facebook.png" alt="" width="40" height="40"></span><b dir="ltr">Facebook</b><span class="pill warn" data-i18n="homeNotConnected">ربط مباشر غير متاح</span><span class="homeConnectAction" data-i18n="homeSetup">إعداد الربط</span></summary><div class="homeConnectDetail"><p data-i18n="homeProviderPending">الربط المباشر غير متاح في هذه النسخة بعد. لا يتم فتح حسابك أو استيراد رسائلك من هذه البطاقة.</p><p data-i18n="homeProviderNeeds">يلزم استكمال تكامل المنصة واعتماد تطبيقها، ثم تسجيل الدخول واختيار الحساب والصلاحيات. قناة المحاكاة أو الويبهوك ليست ربطًا بهذه المنصة.</p></div></details><details class="homeConnectCard" data-platform="instagram"><summary><span class="platformMark instagram" aria-hidden="true"><img src="/brand-platforms/instagram-160.png" alt="" width="40" height="40"></span><b dir="ltr">Instagram</b><span class="pill warn" data-i18n="homeNotConnected">ربط مباشر غير متاح</span><span class="homeConnectAction" data-i18n="homeSetup">إعداد الربط</span></summary><div class="homeConnectDetail"><p data-i18n="homeProviderPending">الربط المباشر غير متاح في هذه النسخة بعد. لا يتم فتح حسابك أو استيراد رسائلك من هذه البطاقة.</p><p data-i18n="homeProviderNeeds">يلزم استكمال تكامل المنصة واعتماد تطبيقها، ثم تسجيل الدخول واختيار الحساب والصلاحيات. قناة المحاكاة أو الويبهوك ليست ربطًا بهذه المنصة.</p></div></details><details class="homeConnectCard" data-platform="tiktok"><summary><span class="platformMark tiktok" aria-hidden="true"><img src="/brand-platforms/tiktok.png" alt="" width="40" height="40"></span><b dir="ltr">TikTok</b><span class="pill warn" data-i18n="homeNotConnected">ربط مباشر غير متاح</span><span class="homeConnectAction" data-i18n="homeSetup">إعداد الربط</span></summary><div class="homeConnectDetail"><p data-i18n="homeProviderPending">الربط المباشر غير متاح في هذه النسخة بعد. لا يتم فتح حسابك أو استيراد رسائلك من هذه البطاقة.</p><p data-i18n="homeProviderNeeds">يلزم استكمال تكامل المنصة واعتماد تطبيقها، ثم تسجيل الدخول واختيار الحساب والصلاحيات. قناة المحاكاة أو الويبهوك ليست ربطًا بهذه المنصة.</p></div></details><details class="homeConnectCard" data-platform="whatsapp"><summary><span class="platformMark whatsapp" aria-hidden="true"><img src="/brand-platforms/whatsapp.png" alt="" width="40" height="40"></span><b dir="ltr">WhatsApp</b><span class="pill warn" data-i18n="homeNotConnected">ربط مباشر غير متاح</span><span class="homeConnectAction" data-i18n="homeSetup">إعداد الربط</span></summary><div class="homeConnectDetail"><p data-i18n="homeProviderPending">الربط المباشر غير متاح في هذه النسخة بعد. لا يتم فتح حسابك أو استيراد رسائلك من هذه البطاقة.</p><p data-i18n="homeProviderNeeds">يلزم استكمال تكامل المنصة واعتماد تطبيقها، ثم تسجيل الدخول واختيار الحساب والصلاحيات. قناة المحاكاة أو الويبهوك ليست ربطًا بهذه المنصة.</p></div></details></div><details class="homeStoreCard"><summary><b data-i18n="homeStoreTitle">ربط المتجر الإلكتروني</b><span class="pill warn" data-i18n="homeNotConnected">ربط مباشر غير متاح</span><span data-i18n="homeSetup">إعداد الربط</span></summary><div class="storeProviderGrid"><details class="storeProvider" data-store-provider="shopify"><summary><img class="storeLogo" src="/brand-platforms/shopify.svg" alt="" width="32" height="32"><b dir="ltr">Shopify</b><span class="pill warn" data-i18n="homeNotConnected">ربط مباشر غير متاح</span></summary><p data-i18n="homeStoreChoicePending">اختيارك ظاهر هنا للتجهيز. الربط المباشر والمزامنة لهذه المنصة لم يكتمل تنفيذهما بعد، ولا يتم حفظ مفتاح أو فتح حسابك من هنا.</p></details><details class="storeProvider" data-store-provider="woocommerce"><summary><img class="storeLogo" src="/brand-platforms/woocommerce.svg" alt="" width="32" height="32"><b dir="ltr">WooCommerce</b><span class="pill warn" data-i18n="homeNotConnected">ربط مباشر غير متاح</span></summary><p data-i18n="homeStoreChoicePending">اختيارك ظاهر هنا للتجهيز. الربط المباشر والمزامنة لهذه المنصة لم يكتمل تنفيذهما بعد، ولا يتم حفظ مفتاح أو فتح حسابك من هنا.</p></details><details class="storeProvider" data-store-provider="easyorders"><summary><span class="nabihMark" aria-hidden="true">▤</span><b dir="ltr">EasyOrders</b><span class="pill warn" data-i18n="homeNotConnected">ربط مباشر غير متاح</span></summary><p data-i18n="homeStoreChoicePending">اختيارك ظاهر هنا للتجهيز. الربط المباشر والمزامنة لهذه المنصة لم يكتمل تنفيذهما بعد، ولا يتم حفظ مفتاح أو فتح حسابك من هنا.</p></details><details class="storeProvider" data-store-provider="odoo"><summary><img class="storeLogo" src="/brand-platforms/odoo.svg" alt="" width="32" height="32"><b dir="ltr">Odoo</b><span class="pill warn" data-i18n="homeNotConnected">ربط مباشر غير متاح</span></summary><p data-i18n="homeStoreChoicePending">اختيارك ظاهر هنا للتجهيز. الربط المباشر والمزامنة لهذه المنصة لم يكتمل تنفيذهما بعد، ولا يتم حفظ مفتاح أو فتح حسابك من هنا.</p></details></div><p data-i18n="homeStorePending">كتالوجك وأوردراتك المحلية متاحة. مزامنة المتجر الخارجي تحتاج تكاملًا واعتمادات وإعدادًا منفصلًا، ولم تعمل بمجرد التسجيل.</p><button class="ghost" data-action="showView" data-view="products" data-i18n="vProducts">المنتجات</button><button class="ghost" data-action="showView" data-view="orders" data-i18n="vOrders">الأوردرات</button></details><details class="homeApiCard"><summary><span class="apiMark" aria-hidden="true">&lt;/&gt;</span><b data-i18n="homeApiTitle">ربط موقع عبر API</b><span class="pill" data-i18n="homeApiScope">ويبهوك وارد متاح تقنيًا</span></summary><p data-i18n="homeApiNote">يمكنك إنشاء قناة ويبهوك لاستقبال بيانات من نظامك، بمفتاح سرّي يظهر مرة واحدة. هذا ليس مزامنة متجر كاملة أو إذن إرسال. لا تدخل مفاتيح API في المحادثة.</p><button class="ghost" data-action="showView" data-view="linking" data-i18n="homeAdvancedOpen">إدارة الويبهوك والمحاكاة</button></details><details class="homeAdvanced"><summary data-i18n="homeAdvanced">خيارات تقنية وتجربة محلية</summary><p class="mut" data-i18n="homeAdvancedNote">هذه أدوات ويبهوك ومحاكاة، وليست بديلًا لربط حسابات التواصل.</p><button class="ghost" data-action="showView" data-view="linking" data-i18n="homeAdvancedOpen">إدارة الويبهوك والمحاكاة</button></details></section>
+      <div class="card hidden" id="obBanner">
+        <div class="row m6c"><span><b data-i18n="obSetup">تهيئة متجرك</b> — <span id="obProgress"></span></span><span class="pill" data-i18n="obGuide">إرشاد فقط، لا يقيّد أي قسم</span></div>
+        <div class="obBar"><div class="obFill" id="obFill"></div></div>
+        <button data-action="showView" data-view="onboarding" data-i18n="obContinue">أكمل التهيئة</button>
+      </div>
+      <div class="ovPeriods" role="group" aria-label="فترة الإحصائيات" data-i18n-aria="ovPeriodsAria">
+        <button class="ovPeriod" data-action="setOvPeriod" data-period="day" data-i18n="pToday">اليوم</button>
+        <button class="ovPeriod on" data-action="setOvPeriod" data-period="week" data-i18n="p7d">٧ أيام</button>
+        <button class="ovPeriod" data-action="setOvPeriod" data-period="month" data-i18n="p30d">٣٠ يوم</button>
+        <button class="ovPeriod" data-action="setOvPeriod" data-period="all" data-i18n="pAll">الكل</button>
+      </div>
+      <p class="ovPeriodNote mut" data-i18n="ovPeriodNote">الأرقام أعلاه حسب الفترة المختارة، والقوائم أسفل تعرض الأحدث دائمًا بغض النظر عن الفترة.</p>
+      <div class="statsGrid">
+        <button class="statCard" data-action="showView" data-view="orders"><span class="statNum" id="ovSales">—</span><span class="statLbl" data-i18n="statSales">مبيعات مسجلة</span></button>
+        <button class="statCard" data-action="showView" data-view="orders"><span class="statNum" id="ovOrders">—</span><span class="statLbl" data-i18n="statOrders">أوردر</span></button>
+        <button class="statCard" data-action="showView" data-view="inbox"><span class="statNum" id="ovConvs">—</span><span class="statLbl" data-i18n="statConvs">محادثة</span></button>
+        <button class="statCard" data-action="showView" data-view="account"><span class="statNum" id="ovBalance">—</span><span class="statLbl" data-i18n="statBalance">رصيد نقاط المتجر</span></button>
+      </div>
+      <div class="ovGrid">
+        <div class="card">
+          <h2 data-i18n="needYou">محتاجينك دلوقتي</h2>
+          <div id="needYouList"><p class="mut" data-i18n="needYouEmpty">مفيش حاجة مستنياك — أي حاجة محتاجة منك نظرة هتظهر هنا.</p></div>
+        </div>
+        <div class="card">
+          <div class="row m6c"><h2 data-i18n="latestOrders">آخر ٥ أوردرات</h2><button class="ghost w90" data-action="showView" data-view="orders" data-i18n="allOrdersLink">كل الأوردرات</button></div>
+          <div id="ovOrdersList"></div>
+        </div>
+        <div class="card">
+          <div class="row m6c"><h2 data-i18n="latestConvs">أحدث المحادثات</h2><button class="ghost w90" data-action="showView" data-view="inbox" data-i18n="allLink">الكل</button></div>
+          <div id="ovConvsList"></div>
+        </div>
+        <div class="card">
+          <div class="row m6c"><h2 data-i18n="latestComments">أحدث التعليقات</h2><button class="ghost w90" data-action="showView" data-view="comments" data-i18n="allLink">الكل</button></div>
+          <div id="ovCommentsList"></div>
+        </div>
+      </div>
+      <div class="card" id="ovChartCard">
+        <h2 data-i18n="chartTitle">المبيعات المسجلة — آخر ١٤ يوم</h2>
+        <div id="ovChart" class="ovChart"></div>
+        <p class="mut fs12" data-i18n="chartNote">محسوبة من الأوردرات المسجلة المحمّلة، بدون الملغاة.</p>
+      </div>
+      <div class="card" id="ovInsightsCard">
+        <h2 data-i18n="insTitle">تحليل سريع للأوردرات</h2>
+        <div id="ovInsights" class="insGrid"></div>
+        <p class="mut fs12" data-i18n="insNote">محسوب من الأوردرات المحمّلة دلوقتي. الأرقام بتعكس الأوردرات اللي ظاهرة بس.</p>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-inbox">
+      <div class="card">
+        <div class="inboxHead"><h2><span data-i18n="inboxTitle">صندوق الوارد</span><span class="inboxScope" data-i18n="inboxNote">بيئة تجريبية محلية · لا رسائل خارجية</span></h2>
+        <button class="ghost" data-action="simulateInbound" data-i18n="simBtn">رسالة تجريبية جديدة</button></div>
+        <details id="merchantRehearsal"><summary id="rehearsalTitle"></summary><p id="rehearsalScope" class="mut small"></p><button id="rehearsalLoad" type="button"></button><label class="fld"><span id="rehearsalChannelLabel"></span><select id="rehearsalChannel"></select></label><button id="rehearsalNew" type="button"></button><p id="rehearsalIdentity" class="mut small"></p><label class="fld"><span id="rehearsalTextLabel"></span><textarea id="rehearsalText" maxlength="2000" rows="3"></textarea></label><button id="rehearsalRecord" type="button"></button><p id="rehearsalStatus" role="status"></p></details>
+        <div id="inMsg" class="msg"></div>
+        <p class="mut" id="convScope"></p><button class="ghost" data-action="reloadConversations" data-i18n="convReload">إعادة تحميل الأحدث</button>
+        <div class="inboxFilters"><label class="fld"><span data-i18n="inboxSearchLabel">ابحث في المحادثات المحمّلة</span><input id="inboxSearch" data-i18n-ph="inboxSearchPh" type="search" maxlength="200" placeholder="اسم العميل أو آخر رسالة"></label><div class="row wrap"><button class="ghost" data-action="setInboxFilter" data-filter="drafts" data-i18n="inboxDrafts">محتاجين ردك</button><button data-action="setInboxFilter" data-filter="open" data-i18n="inboxOpen">المفتوحة</button><button class="ghost" data-action="setInboxFilter" data-filter="resolved" data-i18n="inboxResolved">المقفولة محليًا</button><button class="ghost" data-action="showView" data-view="assistant" data-i18n="inboxAssistantSettings">إعدادات نبيه والبرومبتات</button></div><p class="mut small" data-i18n="inboxFilterHint">«محتاجين ردك» = محادثات نبيه جهّز لها رد مستني موافقتك. «المفتوحة» = كل المحادثات الشغالة. «المقفولة» = اللي خلصت.</p><p class="mut small" data-i18n="inboxFilterScope">البحث والفلاتر في الصفحات المحمّلة فقط. الملاحظة الداخلية وقفل المحادثة لا يرسلان ردًا للعميل.</p></div><div class="inboxWorkspace"><div class="inboxListPane"><div id="convList"></div><button class="ghost" id="convMore" data-action="loadMoreConversations" data-i18n="convMore" hidden>تحميل محادثات أقدم</button>
+        </div><div class="inboxThreadPane"><div id="threadToolbar"></div><div id="msgList"><p class="mut" data-i18n="inboxChoose">اختار محادثة عشان تشوفها.</p></div><div id="internalNoteComposer" hidden><label class="fld"><span data-i18n="inboxNoteLabel">ملاحظة داخلية لفريق المتجر، ليست رسالة للعميل</span><textarea id="conversationNote" maxlength="2000" rows="3"></textarea></label><button data-action="saveConversationNote" data-i18n="inboxSaveNote">احفظ الملاحظة الداخلية</button><p id="conversationNoteStatus" role="status"></p></div></div></div>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-orders">
+      <div class="sectionTools"><button class="ghost" data-action="showView" data-view="customers" data-i18n="vCustomers">العملاء</button></div>
+      <div class="card">
+        <h2 data-i18n="ordersTitle">الأوردرات</h2>
+        <p class="mut" data-i18n="ordersExplain">هنا كل أوردراتك في مكان واحد: اللي نبيه سجّلها من المحادثات واللي سجلتها أنت. الصفحة الرئيسية بتعرض آخر ٥ بس.</p>
+        <p class="mut" id="orderScope"></p><button class="ghost" data-action="reloadOrderList" data-i18n="orderReload">إعادة تحميل الأحدث</button>
+        <p id="ordersActionMsg" class="msg" role="status"></p><div class="orderGrid orderHead" aria-hidden="true"><span>العميل / الهاتف</span><span>العنوان</span><span>تاريخ الإنشاء</span><span>المنتج</span><span>الإجمالي</span><span>الحالة</span><span>الإجراء</span></div><div id="orderList"></div><button class="ghost" id="orderMore" data-action="loadMoreOrderList" data-i18n="orderMore" hidden>تحميل أوردرات أقدم</button>
+      </div>
+      <details class="card" id="manualOrderPanel">
+        <summary data-i18n="manualOrderSum">+ سجّل أوردر بنفسك (جاي من تليفون أو واتساب)</summary>
+        <label class="fld"><span data-i18n="fldProduct">المنتج</span><select id="oProduct"></select></label>
+        <div class="row wrapM">
+          <label class="fld"><span data-i18n="fldQty">الكمية</span><input id="oQty" type="number" min="1" step="1" value="1"></label>
+          <label class="fld"><span data-i18n="fldGov">المحافظة</span><select id="oGov"></select></label>
+        </div>
+        <label class="fld"><span data-i18n="fldName">اسم العميل</span><input id="oName"></label>
+        <label class="fld"><span data-i18n="fldPhone">هاتف العميل</span><input id="oPhone" placeholder="01xxxxxxxxx" dir="ltr"></label>
+        <label class="fld"><span data-i18n="fldAddress">العنوان التفصيلي</span><input id="oAddress" placeholder="شارع/عمارة/دور" data-i18n-ph="oAddressPh"></label>
+        <label class="fld"><span data-i18n="fldLandmark">علامة مميزة (اختياري)</span><input id="oLandmark"></label>
+        <label class="fld"><span data-i18n="fldNotes">ملاحظات (اختياري)</span><input id="oNotes"></label>
+        <div class="row wrapM">
+          <label class="fld"><span data-i18n="fldPayment">طريقة الدفع</span><select id="oPayment">
+            <option value="cod" data-i18n="payCod">عند الاستلام</option>
+            <option value="vodafone_cash" data-i18n="payVfc">فودافون كاش</option>
+            <option value="instapay" data-i18n="payIp">إنستاباي</option>
+          </select></label>
+          <label class="fld"><span data-i18n="fldPayRef">مرجع التحويل (اختياري)</span><input id="oPayRef" dir="ltr"></label>
+        </div>
+        <div class="mut fs12" data-i18n="manualNote">التحويل اليدوي (فودافون كاش/إنستاباي): مرجع العميل ادعاء يُسجَّل فقط — تعليم «مدفوع» يتم منك وحدك بعد مراجعة حسابك.</div>
+        <button data-action="makeSummary" data-i18n="calcSummary">احسب الملخص</button>
+        <button class="ghost" data-action="newOrder" data-i18n="newOrder">أوردر جديد</button>
+        <div id="oMsg" class="msg"></div>
+        <div id="oSummary"></div>
+      </details>
+
+    </section>
+
+    <section class="view hidden" id="view-customers">
+      <div class="card">
+        <h2 data-i18n="vCustomers">العملاء</h2>
+        <p class="mut" data-i18n="custNote">سجل مجمّع من الأوردرات المسجلة برقم الهاتف كما هو — ليس تأكيد هوية ولا دمج حسابات.</p>
+        <div id="custList"></div>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-products">
+      <a class="ghost" href="/fixture-catalog.html" data-i18n="fixtureReviewLink">مراجعة كتالوج محلي تجريبي (للمالك فقط)</a>
+      <div class="card" id="ciCard">
+        <h2 data-i18n="ciTitle">أضف كتالوجك من CSV</h2>
+        <p class="mut" data-i18n="ciDesc">منتجات سلع بالجنيه فقط، حتى 200 صف. راجع المعاينة قبل الإضافة. لا تعديل لمنتج موجود ولا ربط بمتجر خارجي. للخدمات استخدم نموذج الإضافة.</p>
+        <button class="ghost" data-action="downloadCatalogTemplate" data-i18n="ciTemplate">تحميل نموذج CSV</button>
+        <button class="ghost" data-action="exportCatalog" data-i18n="ciExport">تصدير السلع الحالية CSV</button>
+        <p class="mut" data-i18n="ciExportScope">التصدير للسلع النشطة فقط، حتى 200. الخدمات لا تدخل الملف. الأسماء غير الآمنة أو المكررة توقف التصدير بلا تغيير.</p>
+        <label for="ciFile" data-i18n="ciFile">اختر ملف CSV بترميز UTF-8</label><span class="localFilePicker"><input id="ciFile" type="file" accept=".csv,text/csv" hidden><button type="button" class="ghost" data-local-file="ciFile" data-file-kind="csv" aria-describedby="ciFileName">اختر ملف CSV</button><bdi id="ciFileName" data-local-file-name="ciFile" role="status">لم يتم اختيار ملف</bdi></span>
+        <label for="ciCsv" data-i18n="ciPaste">أو الصق محتوى الملف</label><textarea id="ciCsv" rows="5" maxlength="100000" dir="ltr" spellcheck="false"></textarea>
+        <div class="row"><button class="ghost" data-action="previewCatalogImport" data-i18n="ciPreviewBtn">معاينة بدون إضافة</button></div>
+        <div id="ciMsg" class="msg" role="status"></div><div id="ciPreview"></div><button id="ciCommit" data-action="commitCatalogImport" disabled hidden data-i18n="ciCommitBtn">تأكيد إضافة المنتجات المعروضة</button>
+      </div>
+      <div class="card">
+        <h2><span data-i18n="alertsTitle">تنبيهات المخزون</span> <span id="alertBadge" class="pill hidden"></span></h2>
+        <div id="alertList"></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="productsTitle">المنتجات</h2>
+        <label for="pTitle" data-i18n="pTitlePh">اسم المنتج</label><input id="pTitle" placeholder="اسم المنتج" data-i18n-ph="pTitlePh">
+        <div class="productFields">
+          <label><span data-i18n="pKindLabel">النوع</span><select id="pKind"><option value="goods" data-i18n="pKindGoods">منتج سلعي</option><option value="service" data-i18n="pKindService">خدمة بمواعيد</option></select></label>
+          <label><span data-i18n="pPricePh">السعر (جنيه)</span><input id="pPrice" type="number" min="0" step="0.01" placeholder="السعر (جنيه)" data-i18n-ph="pPricePh"></label>
+          <label id="pStockField"><span data-i18n="pStockPh">المخزون</span><input id="pStock" type="number" min="0" step="1" placeholder="المخزون" data-i18n-ph="pStockPh"></label>
+          <label id="pDurationField" class="hidden"><span data-i18n="pDurationPh">مدة الخدمة (دقيقة)</span><input id="pDuration" disabled type="number" min="5" max="480" step="5" placeholder="مدة الخدمة (دقيقة)" data-i18n-ph="pDurationPh"></label>
+        </div>
+        <button data-action="addProduct" data-i18n="addProduct">إضافة منتج</button>
+        <div id="pMsg" class="msg"></div>
+        <div id="productEditor" class="msgBox hidden"></div>
+        <div id="prodList"></div>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-content">
+      <div class="card">
+        <h2><span data-i18n="planTitle">خطة المحتوى الأسبوعية</span> <span class="mut fs12" data-i18n="planNote">(توليد mock موسوم · جدولة محلية — لا نشر فعلي)</span></h2>
+        <details id="manualPostComposer"><summary data-i18n="manualPostTitle">اكتب منشورك بدون توليد أو نقاط</summary>
+          <p class="mut" data-i18n="manualPostScope">نص من التاجر. يُحفظ للمراجعة ثم الجدولة المحلية الساعة6م بتوقيت القاهرة. لا نشر خارجي.</p>
+          <label class="fld"><span data-i18n="manualPostDay">يوم المنشور</span><input id="manualPostDay" type="date"></label>
+          <label class="fld"><span data-i18n="manualPostCaption">نص المنشور</span><textarea id="manualPostCaption" maxlength="8000" rows="5"></textarea></label>
+          <button data-action="saveManualPost" id="saveManualPost" data-i18n="manualPostSave">احفظ للمراجعة، بدون نقاط</button>
+          <button class="ghost" data-action="newManualPost" id="newManualPost" data-i18n="manualPostNew" disabled>منشور جديد بعد الحفظ</button>
+          <p id="manualPostStatus" role="status"></p>
+        </details>
+        <input id="planWeek" type="date">
+        <button data-action="genPlan" data-i18n="genPlan">ولّد خطة الأسبوع (7 كابشنات × 0.2 نقطة بـسعر مبدئي مشتق)</button>
+        <div id="plMsg" class="msg"></div>
+        <p class="mut" id="planScope"></p><button class="ghost" data-action="reloadPlans" data-i18n="planReload">إعادة تحميل الأحدث</button><div id="planList"></div><button class="ghost" id="planMore" data-action="morePlans" data-i18n="planMore" hidden>تحميل خطط أقدم</button>
+        <div id="planDetail"></div>
+      </div>
+      <div class="card" id="mpCard">
+        <h2><span data-i18n="mpTitle">محاكي النشر المفوض</span> <span class="pill" data-i18n="mpLocal">محلي فقط، لا إرسال</span></h2>
+        <p class="mut" data-i18n="mpDesc">تفويض المالك لهذه المحاكاة لا يفعّل نشرًا حيًا. الطابور يحفظ نسخة النص، ويراجع النافذة والسقف والتفويض عند التنفيذ. لا يوجد عامل نشر خلفي أو اتصال بمنصة خارجية.</p>
+        <div id="mpStatus" class="mut"></div>
+        <fieldset id="mpFields" disabled>
+          <label class="fld"><span data-i18n="mpStart">بداية النافذة بتوقيت جهازك</span><input id="mpStart" type="datetime-local"></label>
+          <label class="fld"><span data-i18n="mpEnd">نهاية النافذة بتوقيت جهازك، حتى 31 يومًا</span><input id="mpEnd" type="datetime-local"></label>
+          <label class="fld"><span data-i18n="mpCap">سقف المحاكاة في اليوم بتوقيت القاهرة (1..50)</span><input id="mpCap" type="number" min="1" max="50" value="2"></label>
+          <label><input id="mpEnabled" class="wauto" type="checkbox"> <span data-i18n="mpEnabled">أفوّض المحاكاة المحلية فقط ضمن الحدود أعلاه</span></label>
+          <button data-action="saveMockPublishPolicy" data-i18n="mpSave">حفظ تفويض المحاكاة</button>
+          <p class="mut small" data-i18n="mpNote">كل حفظ يغيّر نسخة التفويض، فيبطل الطابور القديم. لا يُعاد جدولة المنفذ من نفس نسخة المحتوى.</p>
+          <label class="fld"><span data-i18n="mpPlan">معرّف الخطة المراد إدخالها في المحاكاة</span><input id="mpPlan" placeholder="اختر خطة من القائمة أدناه ثم استخدم معرّفها" data-i18n-ph="mpPlanPh"></label>
+          <button class="ghost" data-action="enqueueMockPublish" data-i18n="mpEnqueue">إدخال الخطة في الطابور المحلي</button>
+          <button class="ghost" data-action="runMockPublish" data-i18n="mpRun">محاكاة المستحق الآن (لا يرسل شيئًا)</button>
+        </fieldset>
+        <div id="mpMsg" class="msg" role="status" aria-live="polite"></div>
+        <div id="mpJobs"></div>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-linking">
+      <div class="card">
+        <h2 data-i18n="chTitle">قنوات ويبهوك واردة وقنوات محاكاة محلية</h2>
+        <p class="mut" data-i18n="chDesc">القناة العادية (ويبهوك وارد) تستقبل رسائل من نظام خارجي عبر نقطة نهاية بمفتاح سرّي يظهر مرة واحدة. قناة المحاكاة المحلية موسومة للتجربة فقط: لا مفتاح لها ولا تستقبل من الخارج — رسائلها التركيبية تُدخل محليًا من صندوق الوارد.</p>
+        <input id="chName" placeholder="اسم القناة (مثال: موقعي)" data-i18n-ph="chNamePh" maxlength="80">
+        <div class="checkRow"><input id="chSim" type="checkbox"><label for="chSim" class="mut small" data-i18n="chSimLabel">قناة محاكاة محلية موسومة — لإغلاق البيع التجريبي فقط، ليست قناة حقيقية</label></div>
+        <button data-action="createChannel" data-i18n="chCreate">إنشاء قناة</button>
+        <div id="chMsg" class="msg"></div>
+        <div id="chSecret"></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="chList">القنوات الحالية</h2>
+        <div id="channelList"></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="linkTitle">ربط صفحات التواصل والمتاجر الجاهزة</h2>
+        <p class="mut" data-i18n="linkDesc">الربط المباشر بصفحات ميتا (ماسنجر/إنستجرام) وواتساب للأعمال والمتاجر الجاهزة لم يُنفَّذ بعد — يحتاج تطبيقات واعتمادات خارجية عند مزوّديها. قناة الويبهوك أعلاه هي المسار الحقيقي المتاح الآن.</p>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-onboarding">
+      <div class="card">
+        <h2 data-i18n="obSetup">تهيئة متجرك</h2>
+        <p class="mut" data-i18n="obDesc">خطوات إرشادية لتجهيز المتجر — إتمامها لا يقيّد أي قسم. الخطوات المشتقة تتم بالفعل (إضافة منتج مثلًا) ولا تقبل تأشيرًا يدويًا.</p>
+        <div class="row m6c"><span id="obProgress2"></span><button class="ghost" id="obDismiss" data-action="dismissOnboarding" data-i18n="obDismiss">إخفاء اللافتة للجميع</button></div>
+        <div id="obMsg" class="msg" role="status" aria-live="polite"></div>
+        <div class="obBar"><div class="obFill" id="obFill2"></div></div>
+        <div id="obSteps"></div>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-assistant">
+      <div class="card assistantTrial"><h2 data-i18n="assistantTrialTitle">جرّب ردود نبيه محليًا</h2><p class="mut" data-i18n="assistantTrialScope">اختبر رسالة كأنك عميل باستخدام الكتالوج والإعدادات المحفوظة. قالب ثابت وليس ذكاء اصطناعي حي. لا تُحفظ المحادثة ولا يُنشأ أوردر ولا تُخصم نقاط. لا تدخل بيانات عميل حقيقية.</p><label class="fld"><span data-i18n="trialInstrLabel">تعليمات التجربة (اختياري)</span><textarea id="assistantTrialInstr" rows="2" maxlength="1000" data-i18n-ph="trialInstrPh">أنت مساعد تجريبي. رد باختصار وبلهجة مصرية مهذبة.</textarea></label><div class="row wrap"><button type="button" class="ghost" data-action="showView" data-view="inbox" data-i18n="trialToInbox">افتح المحادثات</button></div><div class="trialChips" id="assistantTrialChips" role="group"></div><div id="assistantTrialMessages" aria-live="polite"></div><label class="fld"><span data-i18n="assistantTrialLabel">رسالة تجريبية</span><textarea id="assistantTrialInput" data-i18n-ph="assistantTrialPh" maxlength="2000" rows="2" placeholder="اسأل عن منتج من متجرك"></textarea></label><div class="row wrap"><button data-action="sendAssistantTrial" id="assistantTrialSend" data-i18n="assistantTrialSend">جرّب الرد المحلي</button><button class="ghost" data-action="resetAssistantTrial" data-i18n="assistantTrialReset">ابدأ تجربة جديدة</button></div><p id="assistantTrialStatus" role="status"></p></div>
+      <div id="aiModulesPanel" class="card"></div>
+      <details class="advancedBox" id="assistantAdvanced"><summary data-i18n="advancedSummary">إعدادات متقدمة: تعليمات مخصصة وحدود الأمان</summary>
+      <div class="card" id="npCard">
+        <h2 data-i18n="npTitle">المساعد — تعليمات نبيه (وكيل البيع)</h2>
+        <p class="mut" data-i18n="npDesc">تعليماتك تُضاف فوق افتراضي المنصة وتخص متجرك فقط. حدود الأمان ثابتة من الكود ولا تتأثر بأي تعليمات: الأسعار والإجماليات من الكتالوج دائمًا، والتأكيد والدفع عبر بوابات مستقلة لا يغيّرها نص.</p>
+        <label class="fld"><span data-i18n="npLabel">تعليماتك المخصصة</span>
+          <textarea id="npMerchant" rows="6" maxlength="2000" placeholder="مثال: رد بلهجة ودية مختصرة، وذكّر العميل بسياسة الاستبدال خلال 14 يوم" data-i18n-ph="npPh"></textarea>
+        </label>
+        <div class="mut small" id="npMeta"></div>
+        <button data-action="saveNabihPrompt" id="npSave" data-i18n="npSave">حفظ التعليمات</button>
+        <div id="npMsg" class="msg"></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="platTitle">افتراضي المنصة (قراءة فقط)</h2>
+        <div class="mut small" data-i18n="platNote">يحرّره مالك المنصة من لوحته — يظهر هنا للشفافية.</div>
+        <div class="preWrap mut" id="npPlatform"></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="safetyTitle">حدود الأمان الثابتة (لا تُحرَّر من أي واجهة)</h2>
+        <div class="preWrap mut" id="npBoundary"></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="delegTitle">مستوى التفويض</h2>
+        <p class="mut" data-i18n="delegDesc">تفويض كامل ضمن حدودك أو اقتراحات تنتظر مراجعتك — لم يُنفَّذ بعد. المساعد الحالي يقترح ردودًا ومسودات عروض موسومة mock داخل صندوق الوارد فقط، ولا يرسل شيئًا ولا ينشئ أوردرًا.</p>
+      </div>
+      </details>
+    </section>
+
+    <section class="view hidden" id="view-comments">
+      <div class="card" id="cmWorkflowPanel"></div><div class="card" id="cmPostMapPanel"></div>
+      <div class="card">
+        <h2><span data-i18n="cmTitle">الكومنتات</span> <span class="mut fs12" data-i18n="cmNote">(أحداث محاكاة موسومة — لا ربط حقيقي بصفحات ميتا بعد)</span></h2>
+        <button data-action="simulateComment" data-i18n="cmSimBtn">محاكاة تعليق وارد (تجريبي — ليس تعليقًا حقيقيًا)</button>
+        <p class="mut" id="cmMsg"></p>
+        <p class="mut fs12 hidden" id="cmTruncNote" data-i18n="cmTruncated">يُعرض أحدث ٥٠ تعليقًا فقط — توجد تعليقات أقدم غير معروضة حاليًا.</p>
+        <div class="row wrap cmTabs" role="tablist" aria-label="فلتر التعليقات" data-i18n-aria="cmFilterAria"><button data-action="filterComments" data-filter="open" data-i18n="cmNeedsReply">محتاجين رد</button><button class="ghost" data-action="filterComments" data-filter="resolved" data-i18n="cmResolvedFilter">اترد عليهم محليًا</button><button class="ghost" data-action="filterComments" data-filter="all" data-i18n="cmAllFilter">الكل</button><select id="cmChannelFilter" aria-label="قناة التعليق" data-i18n-aria="cmChannel" data-action-change="filterCommentChannel"><option value="all" data-i18n="cmAllChannels">كل القنوات التجريبية</option><option value="simulated-facebook" data-i18n="cmFbTest">فيسبوك تجريبي</option><option value="simulated-instagram" data-i18n="cmIgTest">إنستجرام تجريبي</option></select><button class="ghost" data-action="loadComments" data-i18n="cmReload">إعادة التحميل</button></div>
+        <p id="cmLoadStatus" class="mut small" role="status"></p>
+        <div id="cmNotificationRehearsal" hidden></div><details id="cmSimulation"><summary data-i18n="cmTryFake">جرّب تعليق ببيانات وهمية</summary><label class="fld"><span data-i18n="cmPostRef">مرجع المنشور المحلي</span><input id="cmSimPost" value="منشور تجريبي محلي" maxlength="200"></label><label class="fld"><span data-i18n="cmName">الاسم</span><input id="cmSimName" value="عميل تجريبي" maxlength="120"></label><label class="fld"><span data-i18n="cmText">نص التعليق</span><textarea id="cmSimText" maxlength="2000">بكام؟</textarea></label><label class="fld"><span data-i18n="cmChannel">القناة</span><select id="cmSimChannel"><option value="simulated-facebook" data-i18n="cmFbTest">فيسبوك تجريبي</option><option value="simulated-instagram" data-i18n="cmIgTest">إنستجرام تجريبي</option></select></label><div id="cmSimProductWrap"></div><label><input id="cmSimTop" type="checkbox" checked><span data-i18n="cmTopLevel"> تعليق أساسي</span></label><button data-action="simulateCustomComment" data-i18n="cmRecordFake">سجّل التعليق التجريبي وطبّق القواعد</button></details>
+        <div id="commentsList"></div>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-ads">
+      <div class="adsTabs" role="tablist"><button type="button" role="tab" class="on" aria-selected="true" data-ads-tab="campaigns" data-ar="الحملات" data-en="Campaigns">الحملات</button><button type="button" role="tab" aria-selected="false" data-ads-tab="designs" data-ar="التصاميم" data-en="Designs">التصاميم</button><button type="button" role="tab" aria-selected="false" data-ads-tab="settings" data-ar="إعدادات الحملات" data-en="Campaign settings">إعدادات الحملات</button></div>
+      <div data-ads-pane="designs" class="hidden">
+      <div class="card"><h2><span data-i18n="studioShellTitle">استوديو تجهيز الإعلان</span> <span class="pill" data-i18n="studioShellLocal">محلي يدوي، لا ذكاء اصطناعي حي</span></h2><p class="mut" data-i18n="studioShellIntro">احفظ موجز المنتج، حضّر قوالب نصية ثابتة وعدّلها واعتمدها مرحلة مرحلة. لا تحليل صور ولا صوت أو فيديو أو صور مولدة، لا خصم نقاط، ولا إطلاق حملة أو إرسال خارجي.</p><div class="row wrap"><button data-action="newStudioBrief" data-i18n="studioShellNew">موجز جديد</button><button class="ghost" data-action="loadStudioBriefs" data-i18n="studioShellReload">إعادة تحميل</button></div><div id="studioBriefList"></div><div id="studioBriefEditor"></div><p id="studioBriefStatus" role="status"></p></div>
+      </div>
+      <div data-ads-pane="campaigns"><div class="card" id="adsCampaigns"></div>
+      <div class="card"><h2 data-i18n="campaignShellTitle">تحضير حملة للمراجعة فقط</h2><p class="mut" data-i18n="campaignShellIntro">رتّب نصوصك اليدوية وروابط الوسائط في مجموعات. الروابط لا تُجلب أو تُرفع. أسماء الحساب والحملة تسميات غير موثّقة. لا ذكاء اصطناعي ولا إطلاق ولا إنفاق.</p><div class="row wrap"><button data-action="newCampaignPrep" data-i18n="campaignShellNew">تحضير جديد</button><button class="ghost" data-action="closeCampaignPrep" data-i18n="campaignShellClose">أغلق محرر التحضير، يترك غير المحفوظ</button><button class="ghost" data-action="loadCampaignPreparations" data-i18n="studioShellReload">إعادة التحميل</button></div><div id="campaignPrepList"></div><div id="campaignPrepEditor"></div><p id="campaignPrepStatus" role="status"></p></div>
+      <div class="card"><h3 data-i18n="campaignShellOffline">الحملات الحية غير موصولة</h3><p class="mut" data-i18n="campaignShellOfflineIntro">الحسابات الإعلانية، رفع الوسائط، الميزانيات والإطلاق الحي غير متاحة هنا. تصدير النص المعتمد لا ينشره ولا يوافق على إنفاق.</p></div>
+      </div>
+      <div data-ads-pane="settings" class="hidden"><div class="card" id="adsSettings"></div></div>
+    </section>
+
+    <section class="view hidden" id="view-calendar">
+      <div class="sectionTools"><button class="ghost" data-action="showView" data-view="bookings" data-i18n="vBookings">الحجوزات</button></div>
+      <div class="card">
+        <h2 data-i18n="calTitle">تقويم المحتوى</h2>
+        <p class="mut" data-i18n="calDesc">الجدولة عندنا محاكاة محلية موسومة بس — لا نشر فعلي على أي منصة. خطط المحتوى وطابور المحاكاة في قسم المحتوى.</p>
+        <p class="mut" data-i18n="calExplain">التقويم بيوريك كل بوست في يومه. دوس على أي بوست تفتحه.</p><div id="calUpcoming" class="calUpcoming"></div><div class="row wrap"><span id="calModeBtns" class="seg"><button class="ghost on" data-action="calMode" data-mode="month" data-i18n="calMonthBtn">شهر</button><button class="ghost" data-action="calMode" data-mode="week" data-i18n="calWeekBtn">أسبوع</button></span><label class="fld"><span data-i18n="calMonth">اختار الشهر</span><input id="calMonth" type="month" min="2000-01" max="2099-12"></label><button class="ghost" data-action="loadContentCalendar" data-i18n="calReload">اعرض الشهر ده</button><button class="ghost" data-action="showView" data-view="content" data-i18n="calGoContent">+ اكتب بوست جديد</button></div>
+        <p class="mut" data-i18n="calScope">أوقات الجدولة المسجلة بتوقيت القاهرة. يعرض حتى ٢٠٠ عنصر لهذا الشهر، وليس سجل نشر على المنصات.</p><p id="calMsg" role="status" aria-live="polite"></p><div id="contentCalendar"></div>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-bookings">
+      <div class="card hidden" id="bkTzCard">
+        <h2 data-i18n="bkTzH">أكّد منطقتك الزمنية أولًا</h2>
+        <p class="mut" data-i18n="bkTzD">الحجوزات والخانات تعتمد على منطقتك الزمنية — لا نفترضها صامتين. اخترها وأكّدها مرة واحدة (تقدر تغيّرها لاحقًا).</p>
+        <div class="row wrap">
+          <label class="fld"><span data-i18n="bkTzLbl">المنطقة الزمنية</span>
+            <select id="bkTzSel">
+              <option value="Africa/Cairo">Africa/Cairo</option>
+            </select></label>
+          <button data-action="bkConfirmTz" data-i18n="bkTzBtn">تأكيد المنطقة الزمنية</button>
+        </div>
+        <p class="mut" id="bkTzMsg"></p>
+      </div>
+      <div class="card">
+        <h2><span data-i18n="bkTitle">حجوزات الخدمات</span> <span class="mut fs12" data-i18n="bkSim">(بيانات مسجلة محليًا — لا تأكيد ولا تذكير يُرسل للعميل)</span></h2>
+        <label class="fld"><span data-i18n="bkService">الخدمة</span><select id="bkServiceSel" data-action-change="bkServiceChanged"></select></label>
+        <p class="mut" id="bkSvcInfo"></p>
+        <div id="bkSetup" class="hidden">
+          <h3 class="fs14" data-i18n="bkAvH">مواعيد التوافر الأسبوعية</h3>
+          <div class="row wrap">
+            <label class="fld"><span data-i18n="bkAvDay">اليوم</span><select id="bkAvDay">
+              <option value="0">الأحد</option><option value="1">الاثنين</option><option value="2">الثلاثاء</option><option value="3">الأربعاء</option><option value="4">الخميس</option><option value="5">الجمعة</option><option value="6">السبت</option>
+            </select></label>
+            <label class="fld"><span data-i18n="bkAvFrom">من</span><input id="bkAvFrom" type="time" value="10:00"></label>
+            <label class="fld"><span data-i18n="bkAvTo">إلى</span><input id="bkAvTo" type="time" value="14:00"></label>
+            <label class="fld hidden" id="bkAvResFld"><span data-i18n="bkScopeLbl">النطاق</span><select id="bkAvRes"></select></label>
+            <button class="ghost" data-action="bkAddWindow" data-i18n="bkAvAdd">أضف نافذة</button>
+          </div>
+          <div id="bkWindows"></div>
+          <h3 class="fs14" data-i18n="bkBoH">فترات الإغلاق (إجازات/استثناءات)</h3>
+          <div class="row wrap">
+            <label class="fld"><span data-i18n="bkBoFrom">من</span><input id="bkBoFrom" type="datetime-local"></label>
+            <label class="fld"><span data-i18n="bkBoTo">إلى</span><input id="bkBoTo" type="datetime-local"></label>
+            <label class="fld"><span data-i18n="bkBoWhy">السبب</span><input id="bkBoWhy"></label>
+            <label class="fld hidden" id="bkBoResFld"><span data-i18n="bkScopeLbl">النطاق</span><select id="bkBoRes"></select></label>
+            <button class="ghost" data-action="bkAddBlackout" data-i18n="bkBoAdd">أضف إغلاقًا</button>
+          </div>
+          <p class="mut fs12" data-i18n="bkBoTzNote">الأوقات تُفسَّر بمنطقتك الزمنية المؤكدة لا بمنطقة الجهاز. وقت غير موجود بسبب التوقيت الصيفي يُرفض برسالة، والوقت المكرر يُحجز في وقوعه الأول.</p>
+          <div id="bkBlackouts"></div>
+          <h3 class="fs14" data-i18n="bkResH">الموارد (دكاترة/موظفون/غرف)</h3>
+          <div class="row wrap">
+            <label class="fld"><span data-i18n="bkResName">اسم المورد</span><input id="bkResNameIn" data-i18n-ph="bkResNamePh" placeholder="د. أحمد"></label>
+            <button class="ghost" data-action="bkAddResource" data-i18n="bkResAdd">أضف موردًا</button>
+          </div>
+          <div id="bkResources"></div>
+          <p class="mut" id="bkSetupMsg"></p>
+        </div>
+      </div>
+      <div class="card" id="bkSlotsCard">
+        <h2 data-i18n="bkSlotsH">الخانات المتاحة (محسوبة لحظيًا)</h2>
+        <div id="bkSlots"></div>
+        <div id="bkBookForm" class="hidden">
+          <h3 class="fs14" data-i18n="bkFormH">تسجيل حجز على الخانة المختارة</h3>
+          <p class="mut fs12" id="bkPicked"></p>
+          <div class="row wrap">
+            <label class="fld"><span data-i18n="bkName">اسم العميل</span><input id="bkName"></label>
+            <label class="fld"><span data-i18n="bkPhone">الهاتف</span><input id="bkPhone"></label>
+            <label class="fld" id="bkResFld"><span data-i18n="bkResLbl">المورد</span><select id="bkResSel"></select></label>
+            <button data-action="bkCreate" data-i18n="bkCreateBtn">سجّل الحجز</button>
+          </div>
+          <p class="mut" id="bkMsg"></p>
+        </div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="bkListH">الحجوزات المسجلة</h2>
+        <div id="bkList"></div>
+      </div>
+      <div class="card">
+        <h2><span data-i18n="rcH">تعارضات التقويم الخارجي</span> <span class="mut fs12" data-i18n="rcSim">(استيراد محلي تجريبي — لا تقويم حقيقي متصل)</span></h2>
+        <p class="mut fs12" data-i18n="rcD">حدث خارجي متداخل مع حجز قائم لا يُلغيه أبدًا — يظهر هنا بند تحسمه بنفسك: إعادة جدولة، أو إلغاء بسبب، أو إغلاق بملاحظة.</p>
+        <div class="row wrap">
+          <label class="fld"><span data-i18n="rcSrcLabel">اسم المصدر</span><input id="rcSrcLabel"></label>
+          <label class="fld hidden" id="rcSrcResFld"><span data-i18n="bkScopeLbl">النطاق</span><select id="rcSrcRes"></select></label>
+          <button class="ghost" data-action="rcAddSource" data-i18n="rcSrcAdd">أضف مصدرًا</button>
+        </div>
+        <div id="rcSrcList"></div>
+        <div class="row wrap">
+          <label class="fld"><span data-i18n="rcPickSrc">المصدر</span><select id="rcSrcSel"></select></label>
+          <label class="fld grow"><span data-i18n="rcIcs">نص ICS تجريبي (أوقات UTC بصيغة Z فقط) — كل استيراد لقطة كاملة للمصدر</span><textarea id="rcIcs" rows="3" dir="ltr"></textarea></label>
+          <button class="ghost" data-action="rcImport" data-i18n="rcImportBtn">استورد</button>
+        </div>
+        <p class="mut" id="rcMsg"></p>
+        <div id="rcItems"></div>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-automation">
+      <div class="card">
+        <h2 data-i18n="auTitle">التنبيهات والقواعد</h2>
+        <div class="row m6c"><span><b data-i18n="auStockH">تنبيهات المخزون</b> — <span class="mut" data-i18n="auStockD">شغالة: بتتولد تلقائيًا لما مخزون منتج يوصل للحد اللي بتحدده.</span></span><button class="ghost" data-action="showView" data-view="products" data-i18n="auGo">افتح</button></div>
+        <div class="row m6c"><span><b data-i18n="auAutoH">التأكيد التلقائي للأوردرات</b> — <span class="mut" data-i18n="auAutoD">قواعد السقف والتأكيد التلقائي بتتظبط من الإعدادات.</span></span><button class="ghost" data-action="showView" data-view="settings" data-i18n="auGo">افتح</button></div>
+      </div>
+      <div class="card">
+        <h2><span data-i18n="auCmH">قواعد مسودات ردود الكومنتات</span> <span class="mut fs12" data-i18n="auCmD">(القاعدة تُنشئ مسودة فقط — الاعتماد والنشر المحلي فعل بشري صريح، ولا يُرسل شيء خارجيًا)</span></h2>
+        <label class="fld"><span data-i18n="auRName">اسم القاعدة</span><input id="auRName"></label>
+        <label class="fld"><span data-i18n="auRMatch">نص المطابقة في التعليق</span><input id="auRMatch"></label>
+        <label class="fld"><span data-i18n="auRTpl">قالب مسودة الرد</span><textarea id="auRTpl" rows="2"></textarea></label>
+        <button data-action="addCommentRule" data-i18n="auRAdd">إضافة قاعدة</button>
+        <p class="mut" id="auMsg"></p>
+        <div id="auRuleList"></div>
+      </div>
+          <div id="autoBudget"></div>
+    </section>
+
+    <section class="view hidden" id="view-help">
+      <div class="card">
+        <h2 data-i18n="helpTitle">المساعدة</h2>
+        <div id="helpTopics"></div>
+        <div class="secGrid">
+          <button class="ghost" data-action="showView" data-view="onboarding" data-i18n="helpStart">البداية وتهيئة المتجر</button>
+          <button class="ghost" data-action="showView" data-view="linking" data-i18n="helpLink">ربط القنوات</button>
+          <button class="ghost" data-action="showView" data-view="products" data-i18n="helpProd">المنتجات والمخزون</button>
+          <button class="ghost" data-action="showView" data-view="orders" data-i18n="helpOrd">الأوردرات والدفع</button>
+          <button class="ghost" data-action="showView" data-view="account" data-i18n="helpBal">الرصيد والشحن</button>
+          <button class="ghost" data-action="showView" data-view="assistant" data-i18n="helpAst">المساعد</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-settings">
+      <div class="sectionTools"><button class="ghost" data-action="showView" data-view="onboarding" data-i18n="vOnboarding">تهيئة المتجر</button><button class="ghost" data-action="showView" data-view="help" data-i18n="vHelp">المساعدة</button></div>
+      <div class="card" id="teamCard">
+        <h2 data-i18n="teamTitle">فريق العمل</h2>
+        <p class="mut" data-i18n="teamDesc">المالك يقدر يضيف أعضاء بأقسام محددة بس.</p>
+        <input id="memEmail" type="email" placeholder="إيميل العضو (لازم يكون مسجل)" data-i18n-ph="memEmailPh" dir="ltr">
+        <div id="secList"></div>
+        <button data-action="doInvite" data-i18n="doInvite">إضافة العضو</button>
+        <div id="memMsg" class="msg"></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="piTitle">بيانات استقبال التحويل</h2>
+        <p class="mut" data-i18n="piDesc">يشاركها الوكيل مع العميل عند اختيار تحويل يدوي. الدفع يُعلَّم «مدفوعًا» منك فقط بعد مراجعة حسابك البنكي — لا من رسالة العميل.</p>
+        <label class="fld"><span data-i18n="piVf">رقم فودافون كاش</span><input id="piVodafone" inputmode="tel" dir="ltr" maxlength="11" placeholder="01xxxxxxxxx"></label>
+        <label class="fld"><span data-i18n="piIp">عنوان إنستاباي</span><input id="piInstapay" dir="ltr" maxlength="120" placeholder="name@instapay"></label>
+        <label class="fld"><span data-i18n="piCash">ملاحظة للدفع عند الاستلام (اختياري)</span><input id="piCashNote" maxlength="500"></label>
+        <button data-action="savePayInstructions" id="piSave" data-i18n="piSave">حفظ البيانات</button>
+        <div id="piMsg" class="msg"></div>
+        <div id="piAudit" class="mut small"></div>
+      </div>
+      <div class="card" id="methodCard">
+        <h2 data-i18n="pmcfgTitle">طرق الدفع المتاحة لعملائك</h2>
+        <p class="mut" data-i18n="pmcfgDesc">اختار الطرق اللي متجرك بيقبلها فعلاً. ده مش إثبات دفع ولا ربط بمزود دفع. من غير إعداد محفوظ تفضل المحاكاة القديمة غير متحققة من سياسة متجرك.</p>
+        <label class="fld rowCk"><input type="checkbox" disabled id="pmcfgCod"><span data-i18n="qcPmCod">كاش عند الاستلام</span></label>
+        <label class="fld rowCk"><input type="checkbox" disabled id="pmcfgVodafone"><span data-i18n="qcPmVodafone">فودافون كاش</span></label>
+        <label class="fld rowCk"><input type="checkbox" disabled id="pmcfgInstapay"><span data-i18n="qcPmInstapay">إنستاباي</span></label>
+        <button id="pmcfgSave" disabled data-action="saveMerchantMethods" data-i18n="pmcfgSave">حفظ طرق الدفع</button>
+        <div id="pmcfgMsg" class="msg"></div>
+      </div>
+      <div class="card" id="acCard">
+        <h2 data-i18n="acTitle">التأكيد التلقائي للأوردرات</h2>
+        <p class="mut" data-i18n="acDesc">بعد موافقة العميل على ملخص بشروطه الدقيقة في المحادثة، يتأكد الأوردر تلقائيًا بدل ما ينتظرك — بس لأوردرات القناة، وبدفع عند الاستلام أو تحويل وثّقته أنت بنفسك، وضمن السقوف دي. أي شرط يقع يرجع الأوردر لتأكيدك اليدوي.</p>
+        <label class="fld rowCk"><input type="checkbox" id="acEnabled"> <span data-i18n="acEnabled">تفعيل التأكيد التلقائي</span></label>
+        <label class="fld"><span data-i18n="acMax">أقصى إجمالي للأوردر (جنيه)</span><input id="acMaxTotal" inputmode="decimal" dir="ltr" maxlength="10" placeholder="1000"></label>
+        <label class="fld"><span data-i18n="acCap">أقصى عدد تأكيدات تلقائية في الساعة</span><input id="acCap" inputmode="numeric" dir="ltr" maxlength="3" placeholder="20"></label>
+        <button data-action="saveAutoPolicy" id="acSave" data-i18n="acSave">حفظ السياسة</button>
+        <div id="acMsg" class="msg"></div>
+        <div id="acMeta" class="mut small"></div>
+        <div id="acLog" class="mut small"></div>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-account">
+      <div class="card">
+        <h2 data-i18n="accountTitle">الحساب</h2>
+        <p class="mut" id="accountInfo"></p>
+        <button class="ghost w130" data-action="logout" data-i18n="logout">خروج</button>
+      </div>
+      <div class="card">
+        <h2 data-i18n="accountPasswordTitle">تغيير كلمة سر الحساب</h2>
+        <p class="mut" data-i18n="accountPasswordNote">يغيّر كلمة سر حسابك في كل المتاجر. عند النجاح تنتهي كل الجلسات السابقة، وتبقى جلستك الجديدة فقط.</p>
+        <label class="fld"><span data-i18n="accountPasswordCurrent">كلمة السر الحالية</span><input id="apCurrent" type="password" autocomplete="current-password" maxlength="200"></label>
+        <label class="fld"><span data-i18n="accountPasswordNew">كلمة السر الجديدة (8 أحرف على الأقل)</span><input id="apNew" type="password" autocomplete="new-password" maxlength="200"></label>
+        <label class="fld"><span data-i18n="accountPasswordConfirm">تأكيد كلمة السر الجديدة</span><input id="apConfirm" type="password" autocomplete="new-password" maxlength="200"></label>
+        <button id="apSave" data-action="changeAccountPassword" data-i18n="accountPasswordSave">تغيير كلمة السر</button><p id="apMsg" class="msg" role="status"></p>
+      </div><div class="card">
+        <h2 data-i18n="balance">رصيد نقاط المتجر</h2>
+        <div class="mut fs12" data-i18n="balanceNote">رصيدك لدى المنصة لاستخدامات المتجر — مستقل تمامًا عن مدفوعات العملاء على الأوردرات.</div>
+        <div class="balance"><span id="balance">—</span> <span class="fs16" data-i18n="pointsUnit">نقطة</span></div>
+        <p class="mut" data-i18n="pointsNote">1 نقطة = 1 جنيه مصري · صلاحية الشحنات حسب إعداد المنصة (قيمة تجريبية قابلة للتغيير) · الأقدم بيتخصم الأول</p>
+        <h2 class="mt16" data-i18n="topupTitle">طلب شحن</h2>
+        <select id="pack">
+          <option value="500" data-i18n="top500">500 نقطة بـ500 جنيه</option>
+          <option value="1000" data-i18n="top1000">1000 نقطة بـ1000 جنيه</option>
+          <option value="2000" data-i18n="top2000">2000 نقطة بـ2000 جنيه</option>
+          <option value="5000" data-i18n="top5000">5000 نقطة بـ5000 جنيه</option>
+        </select>
+        <input id="topNote" placeholder="ملاحظة التحويل (رقم العملية / المحفظة)" data-i18n-ph="topNotePh">
+        <button data-action="doTopup" data-i18n="doTopup">إرسال طلب الشحن للمراجعة</button>
+        <div id="topMsg" class="msg"></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="topHist">طلبات الشحن السابقة</h2>
+        <p class="mut" id="topupScope"></p><button class="ghost" data-action="reloadTopups" data-i18n="topupReload">إعادة تحميل الأحدث</button><div id="myTopups"></div><button class="ghost" id="topupMore" data-action="moreTopups" data-i18n="topupMore" hidden>تحميل طلبات شحن أقدم</button>
+      </div>
+      <div class="card">
+        <h2 data-i18n="usageTitle">كشف الاستخدام</h2>
+        <p class="mut fs12" data-i18n="usageNote">خصومات نقاط متجرك حسب الإجراء واليوم، ودفعات الرصيد وحالتها — من دفاتر المنصة مباشرة.</p>
+        <p class="mut fs12" data-i18n="usageDateNote">أيام UTC كاملة، تاريخ النهاية مشمول. دفعات الرصيد وحالتها الحالية لا تتغير باختيار الفترة.</p>
+        <div class="row"><label><span data-i18n="usageFrom">من يوم (UTC)</span><input id="usageFrom" type="date" min="0001-01-01" max="9998-12-31"></label><label><span data-i18n="usageTo">إلى يوم (UTC)</span><input id="usageTo" type="date" min="0001-01-01" max="9998-12-31"></label></div>
+        <button class="ghost" data-action="usageApply" data-i18n="usageApply">عرض الفترة</button><button class="ghost" data-action="usageReset" data-i18n="usageReset">آخر 30 يومًا</button>
+        <p class="msg" id="usageMsg" role="status"></p><div id="usageStatement" class="stmt"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="app.js"></script>
+<script src="/local-file-picker.js" defer></script>
+<script src="/local-studio.js" defer></script>
+<script src="/campaign-preparation.js" defer></script>
+<script src="/campaign-ads.js" defer></script>
+<script src="/automation-rules.js" defer></script>
+<script src="/assistant-preview.js" defer></script>
+<script src="/help-center.js" defer></script>
+<script src="/field-hints.js" defer></script>
+<script src="/merchant-rehearsal.js" defer></script>
+<script src="/ux-polish.js" defer></script>
+<script src="/nabih-lab.js" defer></script>
+
+<script src="/tasks.js" defer></script>
+<script src="/store-admin.js" defer></script>
+<script src="/account-data.js" defer></script>
+<script src="/cod-ui.js" defer></script>
+<script src="/ask-fab.js" defer></script>
+<script src="/pwa.js" defer></script>
+</body>
+</html>

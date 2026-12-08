@@ -1,0 +1,25 @@
+import{fixtureDatabaseDir}from'./fixture-database.mjs';
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+process.env.PG_PORT = '5449';
+process.env.PG_DATA_DIR = fixtureDatabaseDir();
+const { bootDb } = await import('../src/db.mjs');
+const { Repo } = await import('../src/repo.mjs');
+const { createApp } = await import('../src/server.mjs');
+let pools, server, base;
+const call = (path, opts = {}) => fetch(base + path, { ...opts, headers: { 'content-type': 'application/json', connection: 'close', ...(opts.headers || {}) } });
+const post = (path, body, token) => call(path, { method: 'POST', body: JSON.stringify(body ?? {}), headers: token ? { authorization: `Bearer ${token}` } : {} });
+const get = (path, token) => call(path, { headers: token ? { authorization: `Bearer ${token}` } : {} });
+const signup = async (email) => (await (await post('/api/signup', { email, password: 'password123', businessName: 'متجر' })).json());
+before(async () => { pools = await bootDb({ fresh: true, owner: true }); server = createApp(new Repo(pools), { rateLimitMax: 1000 }); await new Promise((r) => server.listen(0, r)); base = `http://127.0.0.1:${server.address().port}`; });
+after(async () => { server.closeAllConnections?.(); server.close(); await pools.stop(); });
+test('static hardening: backups/dotfiles blocked, security headers, PWA files served, new routes need login', async () => {
+  for (const f of ['/app.js.bak-pre-assign', '/index.html.bak-pre-lab', '/.env', '/x.sql', '/a.log']) assert.equal((await get(f)).status, 404, f);
+  const idx = await get('/index.html'); assert.equal(idx.status, 200);
+  assert.match(idx.headers.get('permissions-policy'), /camera=\(\)/); assert.equal(idx.headers.get('cross-origin-opener-policy'), 'same-origin');
+  assert.equal(idx.headers.get('x-frame-options'), 'DENY');
+  const sw = await get('/sw.js'); assert.equal(sw.status, 200); assert.match(sw.headers.get('content-type'), /javascript/); assert.equal(sw.headers.get('cache-control'), 'no-cache');
+  const mf = await get('/manifest.webmanifest'); assert.equal(mf.status, 200); assert.match(mf.headers.get('content-type'), /manifest\+json/); assert.equal((await mf.json()).display, 'standalone');
+  assert.ok(!/\/api\//.test(await (await get('/sw.js')).text().then(t => t.split('\n').filter(l => /cache\.put|addAll/.test(l)).join('\n'))));
+  for (const p of ['/api/tenants/x/tasks', '/api/tenants/x/segments', '/api/tenants/x/inbox/reads', '/api/tenants/x/nabih-lessons']) assert.equal((await get(p)).status, 401, p);
+});

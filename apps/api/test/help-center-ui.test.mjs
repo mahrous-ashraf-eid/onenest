@@ -1,0 +1,12 @@
+import{test}from'node:test';import assert from'node:assert/strict';import puppeteer from'puppeteer-core';import{fixtureDatabaseDir}from'./fixture-database.mjs';process.env.PG_PORT='5863';process.env.PG_DATA_DIR=fixtureDatabaseDir();
+const{bootDb}=await import('../src/db.mjs');const{Repo}=await import('../src/repo.mjs');const{createApp}=await import('../src/server.mjs');
+test('help center: guides, video placeholders, FAQ, support placeholder, AR/EN',async()=>{const pools=await bootDb({fresh:true,owner:true}),app=createApp(new Repo(pools),{rateLimitMax:100000});let browser;try{await new Promise(r=>app.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+app.address().port;const s=await(await fetch(base+'/api/signup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:'helpui@fixture.test',password:'fixture-only',businessName:'AUR'})})).json();
+ browser=await puppeteer.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});const p=await browser.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/401|403|404/.test(m.text()))errs.push(m.text());});await p.setViewport({width:1100,height:900});
+ await p.evaluateOnNewDocument((t,n)=>{sessionStorage.setItem('wk_token',t);sessionStorage.setItem('wk_tenant',n);localStorage.setItem('wk_lang','ar');},s.token,s.tenantId);await p.goto(base+'/index.html',{waitUntil:'domcontentloaded'});await p.evaluate(()=>showView('help'));
+ await p.waitForSelector('#helpCenter details');
+ assert.ok(await p.$$eval('#helpCenter [data-guide]',e=>e.length)===8);assert.ok(await p.$$eval('#helpCenter .faqItem',e=>e.length)>=8);assert.ok(await p.$$eval('#helpCenter [data-video]',e=>e.length)===6);
+ assert.equal(await p.$eval('#supportPlaceholder',e=>e.disabled),true);assert.equal(await p.$$eval('#helpCenter a[href^="mailto"]',e=>e.length),0);
+ await p.evaluate(()=>{document.querySelector('[data-guide="pages"]').click();});await p.screenshot({path:'/tmp/qa/help-center.png',fullPage:false});
+ await p.evaluate(()=>document.getElementById('langToggle2').click());await p.waitForFunction(()=>/Guides/.test(document.getElementById('helpCenter').textContent));
+ assert.equal(await p.$$eval('#helpCenter [style]',e=>e.length),0);assert.deepEqual(errs,[]);
+}finally{await browser?.close();app.closeAllConnections?.();app.close();await pools.stop();}});

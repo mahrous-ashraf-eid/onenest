@@ -1,0 +1,20 @@
+-- Harden only the new local shopper slice. Existing sandbox summaries lose old plaintext proofs.
+alter table sf_orders add column created_at timestamptz not null default now();
+alter table sf_orders add column confirmation_hash text;
+alter table sf_orders add column summary_hash text;
+alter table sf_orders add column agreed_summary jsonb;
+alter table sf_orders add column quote_actor_id text references users(id);
+alter table sf_orders add column confirmed_actor_id text references users(id);
+alter table sf_orders add column consent_version text;
+alter table sf_orders add column proof_consumed_at timestamptz;
+alter table sf_orders add column erased_at timestamptz;
+alter table sf_orders drop column confirmation_token;
+create index sf_orders_retention on sf_orders(tenant_id,created_at);
+alter table sf_outbox drop constraint sf_outbox_status_check;
+alter table sf_outbox add constraint sf_outbox_status_check check(status in ('pending','processing','sent','attention','erased'));
+alter table sf_outbox add column queue_seq bigint generated always as identity;
+alter table sf_outbox add column created_at timestamptz not null default now();
+alter table sf_outbox add column lease_token text;
+alter table sf_outbox add column lease_expires_at timestamptz;
+create index sf_outbox_queue on sf_outbox(tenant_id,queue_seq);
+grant delete on sf_message_sink,sf_outbox,sf_orders to wakeel_app;

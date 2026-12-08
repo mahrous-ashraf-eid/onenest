@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { gunzipSync, brotliDecompressSync } from 'node:zlib';
+import { readFileSync } from 'node:fs';
+const {createApp}=await import('../src/server.mjs');
+const srv=createApp({userByToken:async()=>null},{});
+await new Promise(r=>srv.listen(0,'127.0.0.1',r));
+const B='http://127.0.0.1:'+srv.address().port;
+test.after(()=>{srv.closeAllConnections?.();srv.close();});
+const raw=readFileSync(new URL('../../web/public/app.js',import.meta.url));
+const get=(p,h={})=>fetch(B+p,{headers:h});
+test('static JS is compressed, validated and revalidatable (speed audit)',async()=>{
+  const br=await get('/app.js',{'accept-encoding':'br'});
+  assert.equal(br.headers.get('content-encoding'),'br');
+  assert.ok(Number(br.headers.get('content-length'))<raw.length/2);
+  assert.equal(br.headers.get('cache-control'),'no-cache');
+  const etag=br.headers.get('etag');assert.ok(etag);
+  const gz=await get('/app.js',{'accept-encoding':'gzip'});
+  assert.equal(gz.headers.get('content-encoding'),'gzip');
+  assert.equal(gz.headers.get('etag'),etag);
+  const q0=await get('/app.js',{'accept-encoding':'br;q=0, gzip'});
+  assert.equal(q0.headers.get('content-encoding'),'gzip');
+  const q00=await get('/app.js',{'accept-encoding':'br;q=0, gzip;q=0'});
+  assert.equal(q00.headers.get('content-encoding'),null);
+  const plain=await get('/app.js',{'accept-encoding':'identity'});
+  assert.equal(plain.headers.get('content-encoding'),null);
+  assert.equal((await plain.arrayBuffer()).byteLength,raw.length);
+  const nm=await get('/app.js',{'if-none-match':etag});
+  assert.equal(nm.status,304);
+});
+test('static guards still hold',async()=>{
+  assert.equal((await get('/app.js.bak-pre-qr')).status,404);
+  assert.equal((await get('/../package.json')).status,404);
+  assert.equal((await get('/nope.js')).status,404);
+});

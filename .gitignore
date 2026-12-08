@@ -1,0 +1,46 @@
+node_modules/
+.pgdata/
+*.log
+
+# added by the security pass
+# secrets
+.env
+.env.*
+!.env.example
+# dependencies and build output
+dist/
+# databases and backups (never in git)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+backups/
+*.bak
+# demo credentials written by the apps
+demo-logins.txt
+# mobile/desktop signing material
+*.keystore
+*.jks
+*.apk
+*.aab
+# logs and editor noise
+.DS_Store
+Thumbs.db
+# local scratch
+tmp/
+.cache/
+
+# added for GitHub
+.secrets
+**/.secrets
+auth-state.json
+**/auth-state.json
+credentials.txt
+*.pem
+*.key
+*.p12
+data/
+uploads/
+start-log.txt
+.vscode/
+.idea/

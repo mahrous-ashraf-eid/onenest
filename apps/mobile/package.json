@@ -1,0 +1,16 @@
+{
+  "name": "onenest-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Capacitor wrapper for the OneNest web app (Android + iOS). Local scaffold, not published.",
+  "scripts": {
+    "build:www": "node scripts/build-www.mjs",
+    "sync": "npm run build:www && cap sync",
+    "add:android": "cap add android",
+    "add:ios": "cap add ios",
+    "open:android": "cap open android",
+    "open:ios": "cap open ios"
+  },
+  "dependencies": { "@capacitor/core": "^6.2.0", "@capacitor/android": "^6.2.0", "@capacitor/ios": "^6.2.0" },
+  "devDependencies": { "@capacitor/cli": "^6.2.0" }
+}

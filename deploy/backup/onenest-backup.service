@@ -1,0 +1,22 @@
+[Unit]
+Description=OneNest encrypted backup and verified off-server copy
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=onenest-backup
+Group=onenest-backup
+WorkingDirectory=/opt/onenest
+EnvironmentFile=/etc/onenest/backup.env
+ExecStart=/usr/bin/node /opt/onenest/apps/api/scripts/nightly-backup.mjs
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/onenest-backup
+TimeoutStartSec=2h
+# Add OnFailure= with a tested operator alert unit before enabling the timer.
+# If uploads are configured, use an operator wrapper to stop ALL writers before
+# this command and restart them even on failure. Never set QUIESCED=yes blindly.

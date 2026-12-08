@@ -1,0 +1,2 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{getContainerStatus}from'../src/providers/instagram-client.mjs';
+for(const actual of ['999','123'])test('container status is bound to requested identity: '+actual,async()=>{const r=await getContainerStatus({baseUrl:'https://example.test',containerId:'123',token:'fixture',fetchImpl:async()=>new Response(JSON.stringify({id:actual,status_code:'FINISHED'}),{status:200,headers:{'content-type':'application/json'}})});assert.equal(r.state,actual==='123'?'ready':'unknown');assert.equal(r.retrySafe,false);});

@@ -1,0 +1,2 @@
+import{test}from'node:test';import assert from'node:assert/strict';import{sendText}from'../src/providers/messenger-client.mjs';
+for(const actual of ['456','123'])test('Messenger accepted recipient matches requested PSID: '+actual,async()=>{const result=await sendText({baseUrl:'https://example.test',pageId:'999',token:'fixture',recipientPsid:'123',text:'Fixture',fetchImpl:async()=>new Response(JSON.stringify({recipient_id:actual,message_id:'mid.fixture'}),{status:200})});assert.equal(result.state,actual==='123'?'accepted':'unknown');assert.equal(result.retrySafe,false);});

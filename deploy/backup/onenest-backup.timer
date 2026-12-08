@@ -1,0 +1,11 @@
+[Unit]
+Description=OneNest nightly recovery snapshot (disabled until setup)
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 Africa/Cairo
+Persistent=true
+AccuracySec=1min
+Unit=onenest-backup.service
+
+[Install]
+WantedBy=timers.target

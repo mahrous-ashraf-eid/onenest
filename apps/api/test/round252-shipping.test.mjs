@@ -1,0 +1,26 @@
+import{test,before,after}from'node:test';import assert from'node:assert/strict';import{fixtureDatabaseDir}from'./fixture-database.mjs';process.env.PG_PORT='5686';process.env.PG_DATA_DIR=fixtureDatabaseDir();const{bootDb}=await import('../src/db.mjs');const{Repo}=await import('../src/repo.mjs');const{createApp}=await import('../src/server.mjs');let pools,server,base;before(async()=>{pools=await bootDb({fresh:true,owner:true});server=createApp(new Repo(pools),{rateLimitMax:2000});await new Promise(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+server.address().port});after(async()=>{server.closeAllConnections();await new Promise(r=>server.close(r));await pools.stop()});const call=async(path,token,body,method=body?'POST':'GET')=>{const r=await fetch(base+path,{method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})});return{status:r.status,data:await r.json()}};const signup=async tag=>(await call('/api/signup',null,{email:tag+'@fixture.test',password:'fixture-only',businessName:'متجر وهمي'})).data;test('merchant shipping governs list, manual totals and channel totals with isolation and revision checks',async()=>{
+ const a=await signup('shipowner'),b=await signup('shipother'),root='/api/tenants/'+a.tenantId;
+ const initial=await call(root+'/merchant-shipping',a.token);assert.equal(initial.data.revision,0);assert.equal(initial.data.configured,false);
+ const put=input=>call(root+'/merchant-shipping',a.token,input,'PUT');
+ assert.equal((await put({expectedRevision:0,defaultPrice:-1,overrides:{}})).status,400);
+ assert.equal((await put({expectedRevision:0,defaultPrice:1,overrides:{constructor:2}})).status,400);
+ assert.equal((await put({expectedRevision:0,defaultPrice:1.123,overrides:{}})).status,400);
+ assert.equal((await call(root+'/merchant-shipping',b.token)).status,404);
+ const saved=await put({expectedRevision:0,defaultPrice:30,overrides:{'الغربية':12.5}});assert.equal(saved.status,200);assert.equal(saved.data.revision,1);
+ assert.equal((await put({expectedRevision:0,defaultPrice:2,overrides:{}})).status,409);
+ assert.equal((await call('/api/tenants/'+b.tenantId+'/shipping-rates',b.token)).data.rates.find(r=>r.governorate==='الغربية').price,70);
+ const rates=await call(root+'/shipping-rates',a.token);assert.equal(rates.data.rates.find(r=>r.governorate==='الغربية').price,12.5);assert.equal(rates.data.rates.find(r=>r.governorate==='القاهرة').price,30);
+ const product=await call(root+'/products',a.token,{title:'منتج وهمي',price:100,stock:10});assert.equal(product.status,201);
+ const order={productId:product.data.product.id,qty:2,customerName:'عميل وهمي',phone:'01012345678',governorate:'الغربية',addressDetails:'شارع تجريبي 1',paymentMethod:'cod'};
+ const manual=await call(root+'/orders',a.token,order);assert.equal(manual.status,201);assert.equal(manual.data.order.shipping,12.5);assert.equal(manual.data.order.total,212.5);
+ const sim=await call(root+'/inbox/simulate',a.token,{customerName:'محاكاة',body:'عايز منتج وهمي الغربية',eventId:'ship-quote'});const assist=await call(root+'/inbox/conversations/'+sim.data.conversationId+'/sales-assist',a.token,{});assert.equal(assist.status,200);assert.equal(Number(assist.data.quote.shipping),12.5);
+ const ch=await call(root+'/channels',a.token,{name:'Shipping fixture'});const inbound=async body=>{const r=await fetch(base+'/api/channels/'+ch.data.channel.id+'/inbound',{method:'POST',headers:{'content-type':'application/json','x-channel-key':ch.data.secret},body:JSON.stringify(body)});return{status:r.status,data:await r.json()}};
+ const msg=await inbound({customerName:'عميل وهمي',body:'طلب',eventId:'ship-first'});
+ const channel=await inbound({...order,type:'order',conversationId:msg.data.conversationId,eventId:'ship-order'});assert.equal(channel.status,201);assert.equal(channel.data.order.shipping,12.5);assert.equal(channel.data.order.total,212.5);
+ await put({expectedRevision:1,defaultPrice:40,overrides:{'الغربية':20}});
+ const replay=await call(root+'/inbox/conversations/'+sim.data.conversationId+'/sales-assist',a.token,{});assert.equal(replay.status,200);assert.equal(Number(replay.data.quote.shipping),20);assert.equal(replay.data.quote.id,assist.data.quote.id);
+ const old=await call(root+'/orders/'+manual.data.order.id+'/details',a.token);assert.equal(old.data.order.shipping,12.5);
+ const simultaneous=await Promise.all([put({expectedRevision:2,defaultPrice:41,overrides:{'الغربية':20}}),put({expectedRevision:2,defaultPrice:42,overrides:{'الغربية':20}})]);assert.deepEqual(simultaneous.map(x=>x.status).sort(),[200,409]);
+ const denied=await pools.adminPool.query("select has_table_privilege('wakeel_app','tenant_shipping_config','update') p");assert.equal(denied.rows[0].p,false);
+ const newer=await call(root+'/orders',a.token,order);assert.equal(newer.data.order.shipping,20);assert.equal(newer.data.order.total,220);
+});

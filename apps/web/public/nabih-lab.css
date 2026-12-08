@@ -1,0 +1,50 @@
+/* Nabih lab: chat bubbles, split layout, unread marks, help lines. Same brand colors via existing variables. */
+#view-inbox .inboxWorkspace{display:grid;grid-template-columns:minmax(260px,1fr) minmax(340px,1.3fr);gap:16px;align-items:start;grid-template-areas:"list lab" "thread thread"}
+#view-inbox .inboxListPane{grid-area:list;border:0;padding:0}
+#view-inbox .nabihLab{grid-area:lab}
+#view-inbox .inboxThreadPane{grid-area:thread;border:0;padding:0}
+@media(max-width:900px){#view-inbox .inboxWorkspace{grid-template-columns:1fr;grid-template-areas:"list" "lab" "thread"}}
+.viewHelp,.helpLine{font-size:14px;line-height:1.7;color:var(--hd-mut);background:var(--hd-panel-2);border-radius:12px;padding:10px 14px;margin:0 0 12px}
+.nabihLab h3{margin:0 0 6px}
+.chatThread{display:flex;flex-direction:column;gap:8px;min-height:180px;max-height:360px;overflow-y:auto;padding:12px;border-radius:16px;background:var(--hd-bg);border:1px solid var(--hd-line)}
+.chatRow{display:flex}.chatRow.me{justify-content:flex-start}.chatRow.nabih{justify-content:flex-end}
+.chatBubble{max-width:82%;padding:8px 12px;border-radius:16px;font-size:15px;line-height:1.6}
+.chatRow.me .chatBubble{background:var(--hd-accent-strong);color:var(--hd-on-accent);border-end-start-radius:4px}
+.chatRow.nabih .chatBubble{background:var(--hd-panel);color:var(--hd-text);border:1px solid var(--hd-line);border-end-end-radius:4px}
+.chatText{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.chatTag{display:block;font-size:12px;opacity:.75;margin-bottom:2px}
+.chatMeta{display:flex;gap:6px;justify-content:flex-end;font-size:11px;opacity:.7;margin-top:2px}.tick.read{color:#7fd1ff;opacity:1}
+.chatImg{max-width:180px;max-height:140px;border-radius:10px;display:block;margin-bottom:4px}
+.chatBar{display:flex;gap:6px;align-items:center;margin-top:8px}
+.chatBar textarea,.chatBar input:not([type=file]){flex:1;min-width:0;margin:0;border-radius:20px;padding:10px 14px}
+.chatIcon{width:42px;height:42px;padding:0;border-radius:50%;flex:none;font-size:18px}
+.chatSend{width:44px;height:44px;padding:0;border-radius:50%;flex:none;font-size:18px}
+.teachBtn{margin-top:6px;font-size:13px;padding:5px 10px}.teachForm textarea{width:100%;margin:6px 0}.okTxt{color:var(--hd-green)}
+.lessonBox,.promptBox{margin-top:12px;border-top:1px solid var(--hd-line);padding-top:10px}.promptBox textarea{width:100%;margin:6px 0}
+.lessonRow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--hd-line)}
+.conversationCard{position:relative}.conversationCard.unreadConv{background:var(--hd-panel-2);border-inline-start:5px solid #d9822b;font-weight:600}
+.conversationCard.readConv{opacity:.85}.readBadge{display:inline-block;font-size:12px;border-radius:10px;padding:1px 8px;margin-bottom:2px}
+.readBadge.isNew{background:#d9822b;color:#fff}.readBadge.isRead{color:var(--hd-mut)}
+.unreadCount{display:inline-block;font-size:13px;border-radius:12px;padding:3px 10px;background:var(--hd-panel-2);color:var(--hd-mut)}.unreadCount.has{background:#d9822b;color:#fff}
+/* thread messages as bubbles */
+#msgList .msgBox{max-width:82%;padding:8px 12px;border-radius:16px;margin:6px 0;font-size:15px;line-height:1.6}
+#msgList .customerBubble{background:var(--hd-panel);border:1px solid var(--hd-line);margin-inline-start:auto;border-end-end-radius:4px}
+#msgList .merchantBubble{background:var(--hd-accent-strong);color:var(--hd-on-accent);margin-inline-end:auto;border-end-start-radius:4px}
+#msgList .internalNoteBubble{background:#fff3cd;color:#5a4500;border:1px dashed #d9b84a;margin-inline:auto;max-width:92%}
+#msgList .msgBox small{display:block;font-size:12px;opacity:.7}
+.chatBar{flex-wrap:nowrap}.chatBar button{width:44px!important;min-width:44px!important;max-width:44px;height:44px;padding:0!important;flex:none;margin:0}
+.chatBar textarea,.chatBar input:not([type=file]){flex:1 1 auto;width:auto!important;min-width:0;height:44px;resize:none;margin:0}
+#view-inbox .inboxWorkspace>*,#view-comments .card{min-width:0}
+#view-inbox .conversationCard{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.readBadge{width:max-content!important;max-width:100%}
+/* UI pass: permission pills, chips, small-screen buttons */
+#secList{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+#secList .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--hd-line);border-radius:999px;background:var(--hd-panel-2);cursor:pointer}
+#secList .pill input{width:20px!important;height:20px;min-width:20px;margin:0;flex:none;position:static;accent-color:var(--hd-green)}
+.qrChip{width:auto!important;flex:none;white-space:nowrap}
+.cmLab .row.wrap{gap:8px}
+@media(max-width:600px){#view-ads .row.wrap>button,#view-calendar .row.wrap>button,#view-settings .row.wrap>button,#view-comments .cmTabs>button{flex:1 1 100%;white-space:normal}.chatBubble{max-width:90%}}
+.lockBanner{margin:8px 0;padding:10px 14px;border-radius:12px;background:#f6ecc9;border:1px solid #d9c27a;font-size:.92rem}
+#storeAdminCard input[type=checkbox]{width:22px!important;height:22px;min-width:22px;margin:0;accent-color:#224a3f}
+#storeAdminCard label{display:flex;align-items:center;gap:8px;margin:10px 0}
+#storeAdminCard input:not([type=checkbox]){margin:6px 0}
+#storeAdminCard .row{display:flex;align-items:center;gap:8px;margin:6px 0}

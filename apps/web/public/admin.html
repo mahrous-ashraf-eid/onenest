@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneNest — وحدة تحكم المشغّل</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div id="loginView" class="card">
+    <h1>وحدة تحكم المشغّل</h1>
+    <p class="mut"><span class="badge">منطقة مشغّل المنصة فقط</span></p>
+    <p class="mut">هذه الصفحة مخصصة لمشغّل المنصة لمراجعة طلبات الشحن — منفصلة تمامًا عن لوحة التاجر، وحسابات التجار لا تدخلها حتى لو كانت مالكة لبراندها.</p><p class="mut">تنبيه: الاعتماد هنا يسجّل رصيدًا يدويًا تجريبيًا في البيئة المحلية — لا يثبت استلام أموال فعلية ولا يُعد إيرادًا محققًا.</p>
+    <input id="email" type="email" placeholder="إيميل المشغّل" dir="ltr">
+    <input id="pass" type="password" placeholder="كلمة السر">
+    <button data-action="doLogin">دخول المشغّل</button>
+    <div id="loginMsg" class="msg"></div>
+  </div>
+
+  <div id="mfaForm" class="card hidden">
+    <h1>التحقق بخطوتين</h1>
+    <p id="mfaIntro" class="mut"></p>
+    <div id="mfaEnrollBox" class="hidden">
+      <p class="mut">أضف المفتاح ده في تطبيق المصادقة (Google Authenticator أو أي تطبيق TOTP)، وبعدين اكتب الكود.</p>
+      <p dir="ltr" id="mfaSecret" class="mut"></p>
+    </div>
+    <input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="كود من 6 أرقام" dir="ltr">
+    <button data-action="mfaSubmit">تأكيد</button>
+    <div id="mfaMsg" class="msg"></div>
+  </div>
+
+  <div id="changePassForm" class="card hidden">
+    <h1>تغيير كلمة السر المؤقتة</h1>
+    <p class="mut">حسابك مُوفَّر بكلمة مؤقتة — التغيير إجباري قبل أي استخدام.</p>
+    <input id="cpCur" type="password" placeholder="كلمة السر المؤقتة">
+    <input id="cpNew" type="password" placeholder="كلمة السر الجديدة (8 أحرف على الأقل)">
+    <button data-action="doChangePassword">تغيير كلمة السر والمتابعة</button>
+    <div id="cpMsg" class="msg"></div>
+  </div>
+
+  <div id="consoleView" class="hidden">
+    <div class="card">
+      <div class="row aiC">
+        <div><h1>مراجعة الشحنات</h1><span class="mut" id="who"></span></div>
+        <button class="ghost w110" data-action="logout">خروج</button>
+      </div>
+    </div>
+    <div class="card"><h2>إزاي العميل بيتشحن؟</h2><ol class="mut"><li>العميل يطلب شحن باقة من حسابه (بيتسجل «قيد المراجعة»).</li><li>تظهر لك الطلبات تحت. بعد ما تتأكد إنك استلمت الفلوس بره المنصة (فودافون كاش، إنستاباي...)، اضغط «اعتماد».</li><li>الرصيد بيتضاف للعميل فورًا ومرة واحدة بس. لو مفيش فلوس اضغط «رفض».</li></ol><p class="mut">النسخة دي تجريبية: مفيش دفع حقيقي ومفيش مفاتيح بوابة دفع. ربط بوابة دفع قرار منفصل.</p></div>
+    <div id="pendingList"></div>
+    <div class="card"><h2>الإيرادات</h2><p class="mut">ملخص الشحنات المعتمدة والصرف. الجنيه بيظهر لما تحدد سعر كل باقة تحت.</p><div id="revenueBox"></div></div>
+    <div class="card"><h2>الأسعار والباقات</h2><p class="mut">غيّر سعر أي إجراء أو سعر الباقة بالجنيه واضغط احفظ. بيتطبق على الخصومات الجاية بس، ومفيش حاجة بتتغير على الرصيد القديم.</p><div id="pricingBox"></div></div>
+    <div class="card">
+      <h2>المتاجر والأرصدة</h2>
+      <p class="mut">ملخص تشغيلي لكل متجر: الرصيد والطوابير فقط — لا محتوى تجاري هنا (لا منتجات ولا أوردرات ولا محادثات).</p>
+      <div id="tenantsList"></div>
+      <div id="tenantDetail"></div>
+    </div>
+    <div class="card">
+      <h2>موجّه «نبيه» الافتراضي للمنصة</h2>
+      <p class="mut">يسري على كل متجر لم يكتب تاجره تعليمات خاصة. حدود السلامة الثابتة تُسبقه دائمًا ولا تُحرَّر هنا.</p>
+      <p class="mut" id="platBoundary"></p>
+      <textarea id="platPrompt" rows="8" maxlength="4000" dir="rtl"></textarea>
+      <div class="row mt8">
+        <button data-action="savePrompt">حفظ الموجّه المنصّي</button>
+        <span class="mut" id="platPromptState"></span>
+      </div>
+    </div>
+    <div id="msg" class="msg"></div>
+  </div>
+
+</div>
+<script src="admin.js"></script>
+</body>
+</html>

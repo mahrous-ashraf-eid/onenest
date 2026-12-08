@@ -1,0 +1,9 @@
+import{test}from'node:test';import assert from'node:assert/strict';import puppeteer from'puppeteer-core';import{fixtureDatabaseDir}from'./fixture-database.mjs';process.env.PG_PORT='5866';process.env.PG_DATA_DIR=fixtureDatabaseDir();
+const{bootDb}=await import('../src/db.mjs');const{Repo}=await import('../src/repo.mjs');const{createApp}=await import('../src/server.mjs');
+test('floating assistant: tappable suggested questions, answer without typing',async()=>{const pools=await bootDb({fresh:true,owner:true}),app=createApp(new Repo(pools),{rateLimitMax:100000});let browser;try{await new Promise(r=>app.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+app.address().port;const s=await(await fetch(base+'/api/signup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:'fab@fixture.test',password:'fixture-only',businessName:'FAB'})})).json();
+ browser=await puppeteer.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});const p=await browser.newPage();await p.setViewport({width:1100,height:900});
+ await p.evaluateOnNewDocument((t,n)=>{sessionStorage.setItem('wk_token',t);sessionStorage.setItem('wk_tenant',n);localStorage.setItem('wk_lang','ar');},s.token,s.tenantId);await p.goto(base+'/index.html',{waitUntil:'domcontentloaded'});
+ await p.waitForSelector('button[aria-label="المساعد"]',{timeout:8000});await p.click('button[aria-label="المساعد"]');await p.waitForSelector('[data-fab-chip]');
+ assert.ok(await p.$$eval('[data-fab-chip]',e=>e.length)>=2);const before=await p.$$eval('[role=dialog] p',e=>e.length);await p.click('[data-fab-chip]');await p.waitForFunction(n=>document.querySelectorAll('[role=dialog] p').length>=n+2,{},before);
+ await p.screenshot({path:'/tmp/qa/fab-chips.png'});
+}finally{await browser?.close();app.closeAllConnections?.();app.close();await pools.stop();}});

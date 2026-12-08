@@ -1,0 +1,16 @@
+:root{--g:#224a3f;--bg:#f4f0e6;--line:#d9d0bd}
+*{box-sizing:border-box}html,body{overflow-x:hidden}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:#2b2a26;line-height:1.6}
+.sHead{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#d9ccb3}.sHead h1{font-size:1.2rem;margin:0}
+.sDemo{margin:10px 16px;padding:10px 14px;border-radius:12px;background:#f6ecc9;font-size:.9rem}
+main{padding:0 16px 40px;max-width:980px;margin:0 auto}
+.sGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.sCard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.sCard b{font-size:1.05rem}.sPrice{color:var(--g);font-weight:700}.sOut{color:#8a3b2f;font-size:.9rem}
+button{font:inherit;min-height:44px;border-radius:12px;border:1px solid var(--g);padding:0 16px;cursor:pointer}
+.sPrimary{background:var(--g);color:#fff}.sGhost{background:#fff;color:var(--g)}button:disabled{opacity:.5;cursor:not-allowed}
+dialog{border:0;border-radius:18px;padding:18px;width:min(92vw,440px)}dialog::backdrop{background:rgba(0,0,0,.4)}
+form{display:flex;flex-direction:column;gap:10px}label{display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+input,select,textarea{font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;width:100%}
+.sHp{position:absolute;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;margin:0;padding:0;border:0}
+.sErr{color:#a3322a;min-height:1.2em;margin:0}.sNote{padding:14px;background:#fff;border-radius:12px}
+.sBtns{display:flex;gap:8px}.sBtns button{flex:1}

@@ -1,0 +1,34 @@
+[
+  {
+    "name": "facebook",
+    "page": "https://www.meta.com/brand/resources/facebook/logo/",
+    "download": "https://scontent-sea5-2.xx.fbcdn.net/v/t39.8562-6/380701377_2250872795121673_2315381206050858273_n.zip/Facebook-Brand-Asset-Pack.zip?sdl=1&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=fcf380&_nc_ohc=RjWcJeTd00UQ7kNvwE7raVe&_nc_oc=Adpd_WFFDsLyqthZviDs5Why9nJrCGgFt32N9Apf0I9E-h_Pr1934M265VWqwYm_oXA&_nc_zt=14&_nc_ht=scontent-sea5-2.xx&_nc_gid=UBsjCyL0sVrGPAVHdzgc0A&_nc_ss=7f30f&oh=00_AQQKJFGoHfRs0mrr19ss1gL_il0pFQHt1c1aZqVBPfKxmQ&oe=6B0A9B1D",
+    "archiveMember": "Facebook Brand Asset Pack/Logo/Primary Logo/Facebook_Logo_Primary.png",
+    "sha256": "2adfd474d91fd20c51084309ed000c1ae6cc7f5f70af14d375930f5a71301308",
+    "modification": "none; original bytes, CSS display scaling only"
+  },
+  {
+    "name": "instagram",
+    "page": "https://www.meta.com/brand/resources/instagram/instagram-brand/",
+    "download": "https://scontent-sea5-1.xx.fbcdn.net/v/t39.8562-6/10000000_295565596234104_6752419821643487968_n.zip/IG_brand_asset_pack_2023.zip?sdl=1&_nc_cat=104&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=fcf380&_nc_ohc=JGU2kIC08TIQ7kNvwHVGQXK&_nc_oc=AdoqoAZbhozuIKmIoS1mFGpWxkbPU2rlGQKfs-XC-CmTNt-auuCNYOs_6sS02OGSJlw&_nc_zt=14&_nc_ht=scontent-sea5-1.xx&_nc_gid=O0MhGKfRsQh9vcVPdAVHIQ&_nc_ss=7f20f&oh=00_AQTJqqRPCG8IIf-8OnAvZD1Ngt3TneWHdrMitlcyP9yw5g&oe=6B0AC087",
+    "archiveMember": "01 Static Glyph/01 Gradient Glyph/Instagram_Glyph_Gradient.png",
+    "sha256": "21f86b55f986848665ce54ab354ff6b43b7705e6c421d90c04369882b5956766",
+    "modification": "none; original bytes, CSS display scaling only"
+  },
+  {
+    "name": "whatsapp",
+    "page": "https://www.meta.com/brand/resources/whatsapp/whatsapp-brand/",
+    "download": "https://scontent-sea5-1.xx.fbcdn.net/v/t39.8562-6/746629803_1051972883983037_89334403037226259_n.zip/WhatsApp-Brand-Resource-Center.zip?sdl=1&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=fcf380&_nc_ohc=Mrrk5b2lr4YQ7kNvwG2LA_j&_nc_oc=Adp7h_T5S2yWkuIfdCL_bQSRlGREv5V397tRl0ChsqUmQL8qUFXFfst7Kv4CrCXHqSY&_nc_zt=14&_nc_ht=scontent-sea5-1.xx&_nc_gid=PHs5HiyyaOZnEnzWbgiLDQ&_nc_ss=7f20f&oh=00_AQSUYCMk2smw0B3mHyZLHtimUBr3JeJ60CIpP2c1SdMCWA&oe=6B0A9DF5",
+    "archiveMember": "Brand Resource Center Page Downloads/01_Glyph/01_Digital RGB/02_PNG/Digital_Glyph_Green_RGB_2026.png",
+    "sha256": "c625e9105f2e27a4af88f547ff2e38d4e8b1ae9c0ae9a9b2f728cf24b6bbb6fc",
+    "modification": "none; original bytes, CSS display scaling only"
+  },
+  {
+    "name": "tiktok",
+    "page": "https://developers.tiktok.com/doc/getting-started-design-guidelines/",
+    "download": "https://sf16-va.tiktokcdn.com/obj/eden-va2/uvzhqeh7nuhd/tt4d/logo-pack.zip",
+    "archiveMember": "Dev Portal Logo Pack/TikTok Logo Pack/TikTok ΓÇô Icons/TikTok_Icon_Black_Square.png",
+    "sha256": "e8013e14350422f54f4b61735d91e232bf02972f6156d979cd82905559f5ee2e",
+    "modification": "none; original bytes, CSS display scaling only"
+  }
+]

@@ -1,0 +1,43 @@
+.demoMain{padding-block:28px 56px}
+.demoMain h1{font-size:clamp(24px,4vw,34px);margin:0 0 10px}
+.demoBanner{background:var(--hd-panel-2);border:1px solid var(--hd-line);border-radius:var(--hd-radius);padding:10px 14px;color:var(--hd-mut);margin:0 0 18px}
+.demoApp{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start}
+.demoSide{display:flex;flex-direction:column;gap:6px;background:var(--hd-panel);border:1px solid var(--hd-line);border-radius:var(--hd-radius-lg);padding:12px;position:sticky;top:76px}
+.demoSide button{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:var(--hd-text);font:inherit;font-weight:600;padding:10px 12px;border-radius:12px;cursor:pointer;text-align:start}
+.demoSide button svg{width:18px;height:18px;flex:none}
+.demoSide button.on{background:var(--hd-accent-strong);color:var(--hd-on-accent)}
+.demoSide button:focus-visible,.dBtn:focus-visible,.dChat:focus-visible{outline:2px solid var(--hd-accent);outline-offset:2px}
+.demoView{background:var(--hd-panel);border:1px solid var(--hd-line);border-radius:var(--hd-radius-lg);padding:20px;min-height:420px;min-width:0}
+.demoView h2{margin:0 0 12px;font-size:20px}
+.dStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.dStat{background:var(--hd-panel-2);border:1px solid var(--hd-line);border-radius:var(--hd-radius);padding:14px}
+.dStat b{display:block;font-size:24px}
+.dStat span{color:var(--hd-mut);font-size:13px}
+.dTableWrap{overflow-x:auto}
+.dTable{width:100%;border-collapse:collapse;font-size:14px}
+.dTable th,.dTable td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--hd-line);white-space:nowrap}
+.dTable th{color:var(--hd-mut);font-weight:600}
+.dPill{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--hd-panel-2);border:1px solid var(--hd-line);font-size:12px}
+.dPill.ok{color:#1d6b3f}.dPill.warn{color:#8a5a00}
+.dBtn{border:1px solid var(--hd-line);background:var(--hd-panel);color:var(--hd-text);font:inherit;font-weight:600;border-radius:12px;padding:8px 14px;cursor:pointer}
+.dBtn.dark{background:var(--hd-accent-strong);color:var(--hd-on-accent);border-color:transparent}
+.dChats{display:grid;grid-template-columns:240px 1fr;gap:14px}
+.dChatList{display:flex;flex-direction:column;gap:6px}
+.dChat{display:flex;flex-direction:column;gap:2px;text-align:start;border:1px solid var(--hd-line);background:var(--hd-panel);color:var(--hd-text);font:inherit;border-radius:12px;padding:10px;cursor:pointer}
+.dChat.on{border-color:var(--hd-accent);background:var(--hd-panel-2)}
+.dChat small{color:var(--hd-mut)}
+.dThread{display:flex;flex-direction:column;gap:8px;background:var(--hd-panel-2);border-radius:var(--hd-radius);padding:12px;min-height:260px}
+.dMsg{max-width:80%;padding:8px 12px;border-radius:14px;line-height:1.6}
+.dMsg.cust{align-self:flex-start;background:var(--hd-panel);border:1px solid var(--hd-line)}
+.dMsg.bot{align-self:flex-end;background:var(--hd-accent-strong);color:var(--hd-on-accent)}
+.dTag{font-size:12px;color:var(--hd-mut)}
+.dRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.dRule{padding:10px 0;border-top:1px solid var(--hd-line)}
+.dRule small{display:block;color:var(--hd-mut)}
+.dField{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--hd-mut)}
+.dField input,.dField select{font:inherit;border:1px solid var(--hd-line);background:var(--hd-panel);color:var(--hd-text);border-radius:10px;padding:8px 10px;width:130px}
+.demoCta{text-align:center;margin-top:24px}
+@media (max-width:760px){.demoApp{grid-template-columns:1fr}.demoSide{position:static;flex-direction:row;overflow-x:auto}.demoSide button{white-space:nowrap}.dChats{grid-template-columns:1fr}}
+@media (max-width:760px){#backLink{display:none}.hd-chrome .hd-container{flex-wrap:nowrap}}
+[data-theme="dark"] .dPill.ok{color:#7be0a3}[data-theme="dark"] .dPill.warn{color:#f2c46b}
+[data-theme="dark"] .demoMain h1,[data-theme="dark"] .demoMain h2,[data-theme="dark"] .demoMain h3,[data-theme="dark"] .dStat b,[data-theme="dark"] .dTable td{color:var(--hd-text)}

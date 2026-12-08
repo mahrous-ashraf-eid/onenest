@@ -1,0 +1,29 @@
+/* Tasks/calls/segments view + mobile bottom bar. Local/internal only. */
+#view-tasks .tkRow{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--hd-line,#e0d8c8);border-radius:14px;background:var(--hd-panel,#fff);margin:8px 0}
+#view-tasks .tkRow.urgent{border-color:#c0392b;background:#fdf1ef}
+#view-tasks .tkRow.done{opacity:.6}
+#view-tasks .tkBody{flex:1;min-width:0}#view-tasks .tkTitle{font-weight:700}#view-tasks .tkMeta{font-size:.85rem;color:#6b6a60;margin-top:2px}
+#view-tasks .tkKind{display:inline-block;padding:2px 10px;border-radius:999px;background:#e6efe9;color:#224a3f;font-size:.8rem;margin-inline-end:6px}
+#view-tasks .tkForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:10px 0}
+#view-tasks .tkSeg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+#view-tasks .tkSegCard{border:1px solid var(--hd-line,#e0d8c8);border-radius:14px;padding:12px;background:var(--hd-panel,#fff)}
+#view-tasks .tkSegCard b{font-size:1.6rem;display:block}
+#view-tasks .tkSegCard small{display:block;color:#6b6a60;margin-top:4px;word-break:break-word}
+#view-tasks .tkNote{padding:8px 12px;border-radius:10px;background:#f6ecc9;font-size:.9rem;margin:8px 0}
+#obBar{display:none}
+@media(max-width:700px){
+ #obBar{display:flex;position:fixed;inset-inline:0;bottom:0;z-index:50;background:var(--hd-panel,#fff);border-top:1px solid #d9d0bd;padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around}
+ #obBar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;font:inherit;font-size:.72rem;color:#55544b;min-height:48px;padding:4px 2px;border-radius:10px}
+ #obBar button.on{color:#224a3f;font-weight:700;background:#e6efe9}
+ #obBar button span.g{font-size:1.25rem;line-height:1}
+ body{padding-bottom:72px}
+ html,body{scroll-padding-bottom:84px}
+}
+#view-tasks .tkRow>input[type=checkbox],#view-tasks .tkForm input[type=checkbox]{width:22px!important;height:22px;min-width:22px;flex:none;margin:2px 0 0;padding:0;accent-color:#224a3f}
+#view-tasks .tkRow>button{width:auto!important;flex:none;min-width:36px;min-height:36px;padding:0 10px}
+#view-tasks .tkRow{align-items:center}
+#view-tasks .tkForm label{display:flex;align-items:center;gap:8px}
+#view-tasks .tkForm button{width:100%}
+#view-tasks .tkMeta{overflow-wrap:anywhere}
+#obBar svg{width:22px;height:22px}
+.navItem .tkIc{width:22px;height:22px;flex:none}

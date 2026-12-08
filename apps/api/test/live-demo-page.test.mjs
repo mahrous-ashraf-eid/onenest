@@ -1,0 +1,16 @@
+import{test}from'node:test';import assert from'node:assert/strict';import puppeteer from'puppeteer-core';import{fixtureDatabaseDir}from'./fixture-database.mjs';process.env.PG_PORT='5862';process.env.PG_DATA_DIR=fixtureDatabaseDir();
+const{bootDb}=await import('../src/db.mjs');const{Repo}=await import('../src/repo.mjs');const{createApp}=await import('../src/server.mjs');
+test('public live demo: signed-out, sample data only, every section works, no network call to the API, no inline styles, bilingual',async()=>{const pools=await bootDb({fresh:true,owner:true}),app=createApp(new Repo(pools),{rateLimitMax:100000});let browser;try{await new Promise(r=>app.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+app.address().port;
+ const html=await(await fetch(base+'/demo.html')).text();assert.ok(!/ style=|<style/i.test(html),'no inline style');assert.ok(!/localhost|127\.0\.0\.1/.test(html));
+ browser=await puppeteer.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']});const p=await browser.newPage();const errs=[],api=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text());});p.on('request',r=>{if(r.url().includes('/api/'))api.push(r.url());});await p.setViewport({width:1100,height:900});
+ await p.goto(base+'/demo.html',{waitUntil:'networkidle0'});await p.waitForSelector('[data-tab]');
+ await p.click('[data-tab="chats"]');await p.click('[data-chat="1"]');assert.match(await p.$eval('.dThread',e=>e.textContent),/خصم|discount/i);
+ await p.click('[data-tab="orders"]');assert.equal(await p.$$eval('.dTable tbody tr',e=>e.length),4);await p.screenshot({path:'/tmp/qa/demo-orders.png'});
+ await p.click('[data-tab="ads"]');assert.equal(await p.$$eval('.dTable tbody tr',e=>e.length),3);
+ await p.click('[data-tab="auto"]');await p.click('[data-sim]');await p.waitForFunction(()=>document.querySelectorAll('#dSim .dRule').length===3);const out=await p.$eval('#dSim',e=>e.textContent);assert.match(out,/زوّد/);assert.match(out,/وقّف/);await p.screenshot({path:'/tmp/qa/demo-auto.png'});
+ await p.click('[data-tab="assistant"]');await p.click('[data-ask="1"]');assert.match(await p.$eval('#dAsk',e=>e.textContent),/40/);
+ await p.click('[data-tab="home"]');await p.screenshot({path:'/tmp/qa/demo-home.png'});
+ await p.click('#langToggle');assert.equal(await p.$eval('html',e=>e.dir),'ltr');assert.match(await p.$eval('#dTitle',e=>e.textContent),/OneNest at work/);await p.click('#themeToggle');assert.equal(await p.$eval('html',e=>e.dataset.theme),'dark');await p.screenshot({path:'/tmp/qa/demo-dark-en.png'});
+ await p.setViewport({width:390,height:800});await p.click('#langToggle');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),true,'no sideways scroll on a phone');await p.screenshot({path:'/tmp/qa/demo-mobile.png'});
+ assert.equal(await p.$$eval('[style]',e=>e.length),0);assert.deepEqual(api,[],'the demo never calls the API');assert.deepEqual(errs,[]);
+}finally{await browser?.close();app.closeAllConnections?.();app.close();await pools.stop();}});

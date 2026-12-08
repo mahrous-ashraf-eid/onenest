@@ -1,0 +1,131 @@
+import sharp from'sharp';
+import{fixtureDatabaseDir}from'./fixture-database.mjs';
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp, writeFile, readFile, stat, rm, mkdir, chmod, symlink, readdir} from 'node:fs/promises';
+import {randomBytes} from 'node:crypto';
+import {homedir} from 'node:os'; import {join} from 'node:path';
+import {execFileSync} from 'node:child_process'; import pg from 'pg';
+process.env.PG_PORT = '5770'; process.env.PG_DATA_DIR = fixtureDatabaseDir();
+const {bootDb} = await import('../src/db.mjs');
+const {Repo, tokenHash} = await import('../src/repo.mjs');
+const {backupCurrent, decryptBackup} = await import('../scripts/current-backup.mjs');
+
+test('encrypted invocation snapshot restores customers/orders/inbox/keys/files and tenant boundaries; rejects unsafe outputs and tampering', async () => {
+  const dir = await mkdtemp(join(homedir(), '.onenest-backup-test-'));
+  const pools = await bootDb({fresh: true, owner: true}); let restored;
+  const previous = {...process.env};
+  try {
+    const checkout = new URL('../../../', import.meta.url).pathname;
+    const publicOutput = join(checkout, 'apps/web/public', 'r160-unsafe-output');
+    const key = join(dir, 'key'); await writeFile(key, randomBytes(48), {mode: 0o600});
+    process.env.ONENEST_BACKUP_KEY_FILE = key; process.env.PGPASSWORD = 'wakeel';
+    process.env.ONENEST_BACKUP_UPLOADS = 'none';
+    await assert.rejects(backupCurrent(publicOutput), /outside the checkout/);
+    assert.equal(await stat(publicOutput).catch(() => null), null);
+    const webRoot = join(dir, 'custom-static'); await mkdir(webRoot);
+    process.env.ONENEST_BACKUP_WEB_ROOTS = webRoot;
+    await assert.rejects(backupCurrent(join(webRoot, 'new', 'backup')), /web roots/);
+    await symlink(webRoot, join(dir, 'static-alias'));
+    await assert.rejects(backupCurrent(join(dir, 'static-alias', 'new-output')), /web roots/);
+    delete process.env.ONENEST_BACKUP_WEB_ROOTS;
+    await symlink(checkout, join(dir, 'checkout-alias'));
+    await assert.rejects(backupCurrent(join(dir, 'checkout-alias', 'new-output')), /outside the checkout/);
+    const repo = new Repo(pools);
+    const s = await repo.signup({email: 'current-backup@synthetic.test', password: 'synthetic-only', businessName: 'Current fixture'});
+    const other = await repo.signup({email: 'other-backup@synthetic.test', password: 'synthetic-only', businessName: 'Other fixture'});
+    const user = await repo.userByToken(s.token);
+    Object.assign(user, {_sessionHash: tokenHash(s.token), sigTenant: s.tenantId, tenantSig: await repo.issueTenantContext(s.token, s.tenantId)});
+    const product = await repo.addProduct(user, s.tenantId, {title: 'before snapshot', price: 22, stock: 7});
+    const listed = await repo.listProducts(user, s.tenantId);
+    const order = await repo.addOrder(user, s.tenantId, {productId: listed.products[0].id, qty: 1, customerName: 'Synthetic customer', phone: '01012345678', governorate: 'القاهرة', addressDetails: 'Synthetic address', paymentMethod: 'cod'});
+    assert.ok(!order.error, JSON.stringify(order));
+    const incoming = await repo.simulateInbound(user, s.tenantId, {customerName: 'Synthetic customer', body: 'Synthetic backup message', eventId: 'r160-proof'});
+    assert.ok(!incoming.error, JSON.stringify(incoming));
+    const imageBrief=(await repo.studioBrief(user,s.tenantId,null,{action:'save',expectedVersion:0,brief:{title:'Backup image',description:'Synthetic',price:'',audience:'',offer:'',notes:''}})).item;
+    const png=await sharp({create:{width:120,height:80,channels:3,background:'teal'}}).png().toBuffer();await repo.studioImage(user,s.tenantId,imageBrief.id,{action:'replace',expectedVersion:imageBrief.version,base64:png.toString('base64')});const imageBefore=(await repo.studioImage(user,s.tenantId,imageBrief.id)).image;
+    const keysBefore = (await pools.adminPool.query('select key,value from db_secrets order by key')).rows;
+    const uploadDir = join(dir, 'uploads'); await mkdir(uploadDir); await writeFile(join(uploadDir, 'fixture.txt'), 'synthetic customer attachment');
+    process.env.ONENEST_BACKUP_UPLOADS = uploadDir;
+    await assert.rejects(backupCurrent(join(dir, 'refuse-unquiesced')), /stopping all writers/);
+    process.env.ONENEST_BACKUP_QUIESCED = 'yes';
+    process.env.ONENEST_BACKUP_UPLOADS = checkout;
+    await assert.rejects(backupCurrent(join(dir, 'reject-source-upload')), /checkout/);
+    process.env.ONENEST_BACKUP_UPLOADS = new URL('../../../../', import.meta.url).pathname;
+    await assert.rejects(backupCurrent(join(dir, 'reject-parent-upload')), /checkout/);
+    process.env.ONENEST_BACKUP_UPLOADS = uploadDir;
+    const b = await backupCurrent(join(dir, 'out'));
+    assert.equal((await stat(b.path)).mode & 0o777, 0o600); assert.equal(b.containsSensitiveData, true);
+    await repo.addProduct(user, s.tenantId, {title: 'after snapshot', price: 99, stock: 9});
+    await writeFile(join(uploadDir, 'fixture.txt'), 'changed after snapshot');
+    const de = await decryptBackup(b.path, join(dir, 'restore'));
+    execFileSync('tar', ['-xzf', de.path, '-C', join(dir, 'restore')]);
+    const manifest = JSON.parse(await readFile(join(dir, 'restore', 'manifest.json'), 'utf8'));
+    assert.match(manifest.sourceRevision, /^[0-9a-f]{40}$/); assert.ok(manifest.hashes.uploads);
+    const restoredFiles = join(dir, 'restored-files'); await mkdir(restoredFiles);
+    execFileSync('tar', ['-xzf', join(dir, 'restore', 'uploads.tar.gz'), '-C', restoredFiles]);
+    assert.equal(await readFile(join(restoredFiles, 'fixture.txt'), 'utf8'), 'synthetic customer attachment');
+    await pools.adminPool.query('drop database if exists r360_restore');
+    await pools.adminPool.query('create database r360_restore');
+    execFileSync(process.env.PG_RESTORE_BIN || 'pg_restore', ['-h', '127.0.0.1', '-p', '5770', '-U', 'wakeel', '-d', 'r360_restore', '--exit-on-error', '--no-owner', join(dir, 'restore', 'database.dump')], {env: {...process.env, PGPASSWORD: 'wakeel'}, stdio: 'pipe'});
+    restored = new pg.Pool({host: '127.0.0.1', port: 5770, user: 'wakeel', password: 'wakeel', database: 'r360_restore'});
+    assert.deepEqual((await restored.query('select title,stock,price::float8 price from products')).rows, [{title: 'before snapshot', stock: 7, price: 22}]);
+    assert.equal((await restored.query('select count(*)::int n from users')).rows[0].n, 2);
+    assert.deepEqual((await restored.query('select key,value from db_secrets order by key')).rows, keysBefore);
+    assert.equal((await restored.query('select count(*)::int n from orders')).rows[0].n, 1);
+    assert.equal((await restored.query('select count(*)::int n from conversations')).rows[0].n, 1);
+    assert.equal((await restored.query('select count(*)::int n from credit_batches')).rows[0].n, 2);
+    // Use actual restored runtime pools, not just privileged row counts.
+    const runtime = role => new pg.Pool({host: '127.0.0.1', port: 5770, user: role, password: role + '_dev', database: 'r360_restore'});
+    const appPool = runtime('wakeel_app'), authPool = runtime('wakeel_auth'), platformPool = runtime('wakeel_platform');
+    try {
+      const rr = new Repo({appPool, authPool, platformPool, adminPool: restored});
+      const ru = await rr.userByToken(s.token); assert.equal(ru.id, user.id);
+      Object.assign(ru, {_sessionHash: tokenHash(s.token), sigTenant: s.tenantId, tenantSig: await rr.issueTenantContext(s.token, s.tenantId)});
+      assert.equal((await rr.listProducts(ru, s.tenantId)).products[0].title, 'before snapshot');
+      const imageAfter=(await rr.studioImage(ru,s.tenantId,imageBrief.id)).image;assert.deepEqual(imageAfter,imageBefore);assert.ok((await rr.studioImage(ru,other.tenantId,imageBrief.id)).error);
+
+      assert.equal((await rr.listCustomers(ru, s.tenantId)).customers[0].phone, '01012345678');
+      assert.ok((await rr.listProducts(ru, other.tenantId)).error);
+      const next = await rr.addProduct(ru, s.tenantId, {title: 'restored write', price: 4, stock: 2}); assert.ok(!next.error);
+    } finally { await appPool.end(); await authPool.end(); await platformPool.end(); }
+    // Nightly wrapper: no configured destination must fail, failed transport must
+    // retain the local encrypted snapshot but not record remote success.
+    const nightly = new URL('../scripts/nightly-backup.mjs', import.meta.url).pathname;
+    const baseEnv = {...process.env, ONENEST_BACKUP_OUTPUT: join(dir, 'nightly')};
+    assert.throws(() => execFileSync(process.execPath, [nightly], {env: {...baseEnv, ONENEST_BACKUP_OFFSITE_COPY: ''}, stdio: 'pipe'}));
+    const copy = join(dir, 'copy-test');
+    await writeFile(copy, '#!/bin/sh\nexit 1\n', {mode: 0o700});
+    assert.throws(() => execFileSync(process.execPath, [nightly], {env: {...baseEnv, ONENEST_BACKUP_OFFSITE_COPY: copy}, stdio: 'pipe'}));
+    assert.equal(await stat(join(dir, 'nightly', 'last-nightly-success.json')).catch(() => null), null);
+    assert.ok((await readdir(join(dir, 'nightly'))).some(x => x.endsWith('.onbackup')));
+    await chmod(copy, 0o722);
+    assert.throws(() => execFileSync(process.execPath, [nightly], {env: {...baseEnv, ONENEST_BACKUP_OFFSITE_COPY: copy}, stdio: 'pipe'}));
+    await chmod(copy, 0o700);
+    await mkdir(join(dir, 'nightly', '.onenest-nightly.lock'), {mode: 0o700});
+    assert.throws(() => execFileSync(process.execPath, [nightly], {env: {...baseEnv, ONENEST_BACKUP_OFFSITE_COPY: copy}, stdio: 'pipe'}));
+    await rm(join(dir, 'nightly', '.onenest-nightly.lock'), {recursive: true});
+    // Synthetic transport acceptance tests orchestration only, not an actual offsite copy.
+    await writeFile(copy, '#!/bin/sh\nexit 0\n');
+    execFileSync(process.execPath, [nightly], {env: {...baseEnv, ONENEST_BACKUP_OFFSITE_COPY: copy}, stdio: 'pipe'});
+    assert.match(JSON.parse(await readFile(join(dir, 'nightly', 'last-nightly-success.json'), 'utf8')).offsite, /operator/);
+    const raw = await readFile(b.path); assert.ok(!raw.includes(Buffer.from('Synthetic customer')));
+    const wrong = join(dir, 'wrong'); await writeFile(wrong, randomBytes(48), {mode: 0o600});
+    process.env.ONENEST_BACKUP_KEY_FILE = wrong;
+    await assert.rejects(decryptBackup(b.path, join(dir, 'badkey')), /authentication failed/);
+    process.env.ONENEST_BACKUP_KEY_FILE = key; raw[60] ^= 1;
+    const bad = join(dir, 'bad.onbackup'); await writeFile(bad, raw);
+    await assert.rejects(decryptBackup(bad, join(dir, 'tamper')), /authentication failed/);
+    assert.equal(await stat(join(dir, 'badkey')).catch(() => null), null);
+    await assert.rejects(decryptBackup(b.path, join(dir, 'restore')), /EEXIST/);
+    await chmod(key, 0o644); await assert.rejects(backupCurrent(join(dir, 'refuse')), /private regular file/); await chmod(key, 0o600);
+    await mkdir(join(dir, 'public'), {mode: 0o755}); await assert.rejects(backupCurrent(join(dir, 'public')), /private/);
+    await symlink(key, join(uploadDir, 'key-link')); await assert.rejects(backupCurrent(join(dir, 'symlinks')), /no symlinks/); await rm(join(uploadDir, 'key-link'));
+    await mkdir(join(dir, 'locked'), {mode: 0o700}); await mkdir(join(dir, 'locked', '.onenest-backup.lock')); await assert.rejects(backupCurrent(join(dir, 'locked')), /locked/);
+    assert.ok(!(await readdir(join(dir, 'out'))).some(x => x.includes('partial') || x.includes('work') || x.includes('lock')));
+  } finally {
+    await restored?.end(); await pools.stop(); await rm(dir, {recursive: true, force: true});
+    for (const k of Object.keys(process.env)) if (!(k in previous)) delete process.env[k];
+    Object.assign(process.env, previous);
+  }
+});

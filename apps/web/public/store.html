@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المتجر</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/brand-onenest/app-icon.png">
+<link rel="stylesheet" href="/store.css">
+</head>
+<body>
+<header class="sHead"><img src="/brand-onenest/app-icon.png" alt="" width="36" height="36"><h1 id="sTitle">المتجر</h1></header>
+<p class="sDemo">نسخة تجريبية محلية. الدفع عند الاستلام فقط، وطلبك بيوصل للمتجر كمسودة لحد ما يأكدها.</p>
+<main id="sMain"><p id="sMsg" class="sNote">بنحمّل المنتجات...</p><div id="sList" class="sGrid"></div></main>
+<dialog id="sDlg">
+  <form id="sForm" method="dialog" autocomplete="on" novalidate>
+    <h2 id="sPName"></h2>
+    <label>الكمية <input id="fQty" type="number" min="1" max="10" value="1" inputmode="numeric"></label>
+    <label>الاسم <input id="fName" maxlength="80" autocomplete="name" required></label>
+    <label>رقم الموبايل <input id="fPhone" inputmode="tel" maxlength="14" autocomplete="tel" placeholder="01xxxxxxxxx" required></label>
+    <label>المحافظة <select id="fGov" required></select></label>
+    <label>العنوان بالتفصيل <textarea id="fAddr" maxlength="300" rows="2" required></textarea></label>
+    <label class="sHp" aria-hidden="true">الموقع <input id="fWeb" tabindex="-1" autocomplete="off"></label>
+    <p id="fErr" class="sErr" role="alert"></p>
+    <div class="sBtns"><button type="button" id="fSend" class="sPrimary">اطلب (الدفع عند الاستلام)</button><button type="button" id="fCancel" class="sGhost">إلغاء</button></div>
+  </form>
+</dialog>
+<script src="/store.js"></script>
+<p class="sNote" style="text-align:center;font-size:13px"><a href="/legal.html" target="_blank" rel="noopener">الخصوصية والشروط (مسودة)</a></p>
+</body>
+</html>

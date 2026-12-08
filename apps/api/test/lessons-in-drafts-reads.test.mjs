@@ -1,0 +1,38 @@
+import{fixtureDatabaseDir}from'./fixture-database.mjs';
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+process.env.PG_PORT = '5449';
+process.env.PG_DATA_DIR = fixtureDatabaseDir();
+const { bootDb } = await import('../src/db.mjs');
+const { Repo } = await import('../src/repo.mjs');
+const { createApp } = await import('../src/server.mjs');
+let pools, server, base;
+const call = (path, opts = {}) => fetch(base + path, { ...opts, headers: { 'content-type': 'application/json', connection: 'close', ...(opts.headers || {}) } });
+const post = (path, body, token) => call(path, { method: 'POST', body: JSON.stringify(body ?? {}), headers: token ? { authorization: `Bearer ${token}` } : {} });
+const get = (path, token) => call(path, { headers: token ? { authorization: `Bearer ${token}` } : {} });
+const signup = async (email) => (await (await post('/api/signup', { email, password: 'password123', businessName: 'متجر' })).json());
+before(async () => { pools = await bootDb({ fresh: true, owner: true }); server = createApp(new Repo(pools), { rateLimitMax: 1000 }); await new Promise((r) => server.listen(0, r)); base = `http://127.0.0.1:${server.address().port}`; });
+after(async () => { server.closeAllConnections?.(); server.close(); await pools.stop(); });
+const put = (path, body, token) => call(path, { method: 'PUT', body: JSON.stringify(body ?? {}), headers: { authorization: `Bearer ${token}` } });
+test('lessons feed reply drafts (never sent) and read marks live in the database per user', async () => {
+  const o = await signup('lr-own@x.com'), other = await signup('lr-other@x.com');
+  const root = `/api/tenants/${o.tenantId}`;
+  const nob = await signup('lr-nob@x.com');
+  assert.equal((await post(`${root}/members`, { email: 'lr-nob@x.com', sections: ['orders'] }, o.token)).status, 201);
+  assert.equal((await post(`${root}/nabih-lessons`, { question: 'فين فرعكم', answer: 'إحنا أونلاين بس يا فندم' }, o.token)).status, 201);
+  assert.equal((await post(`${root}/inbox/simulate`, { customerName: 'سارة', body: 'فين فرعكم؟', eventId: 'evt-lr-1' }, o.token)).status, 201);
+  const list = await (await get(`${root}/inbox/conversations`, o.token)).json();
+  const cid = list.conversations[0].id;
+  const s = await (await post(`${root}/inbox/conversations/${cid}/suggest`, {}, o.token)).json();
+  assert.equal(s.suggestion.text, 'إحنا أونلاين بس يا فندم');
+  assert.equal(s.suggestion.fromLesson, true); assert.equal(s.suggestion.sendsAutomatically, false);
+  // reads
+  assert.deepEqual((await (await get(`${root}/inbox/reads`, o.token)).json()).reads, {});
+  assert.equal((await put(`${root}/inbox/reads`, { conversationId: cid, count: 3 }, o.token)).status, 200);
+  assert.equal((await put(`${root}/inbox/reads`, { conversationId: cid, count: 1 }, o.token)).status, 200);
+  assert.equal((await (await get(`${root}/inbox/reads`, o.token)).json()).reads[cid], 3);
+  assert.equal((await put(`${root}/inbox/reads`, { conversationId: cid, count: -1 }, o.token)).status, 400);
+  assert.equal((await put(`${root}/inbox/reads`, { conversationId: 'nope', count: 1 }, o.token)).status, 404);
+  assert.equal((await get(`${root}/inbox/reads`, nob.token)).status, 403);
+  assert.ok([403,404].includes((await get(`${root}/inbox/reads`, other.token)).status));
+});
