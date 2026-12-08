@@ -63,3 +63,13 @@ html[lang="ar"] #view-inbox input,html[lang="ar"] #view-inbox p{font-size:14px;f
 [data-theme="classic"]{--hd-bg:#f2f4f6;--hd-panel:#fff;--hd-panel-2:#eef1f3;--hd-chrome:rgba(255,255,255,.88);--hd-text:#0f1a1f;--hd-mut:#5c6a72;--hd-line:#e4e9ec;--hd-accent:#c8a77c;--hd-accent-ink:#0f1a1f;--hd-accent-text:#71543b;--hd-accent-strong:#0f1a1f;--hd-on-accent:#fff;--hd-green:#0f1a1f;--hd-navy:#0f1a1f;--hd-navy-2:#1d2b33;--hd-link:#71543b;--nav-text:#0f1a1f;--nav-title:#0f1a1f;--nav-hover:#e4e9ec;--ok:#2f6b4f}
 [data-theme="classic"] .hd-btn.dark{background:#0f1a1f;color:#fff}
 [data-theme="classic"] .sideNav .navItem:not(.on):hover{background:#e4e9ec;color:#0f1a1f}
+#view-orders .orderStatus{white-space:normal;text-align:center;max-width:100%;line-height:1.35;overflow-wrap:anywhere}
+
+#view-orders .orderActions button[data-action="compactConfirmOrder"]{background:#e6f3ea;border:1px solid #bfdcc7;color:#1c5b36}
+#view-orders .orderActions button[data-action="cancelOrderCard"]{background:#fdecea;border:1px solid #f3c9c4;color:#9b342c}
+#view-orders .orderActions button[data-action="toggleOrderDetails"]{background:#fdf5df;border:1px solid #eedfb4;color:#75571a}
+@media(min-width:1201px){#view-orders .orderGrid{grid-template-columns:minmax(85px,1fr) minmax(85px,.9fr) minmax(110px,1.3fr) 78px minmax(85px,1fr) 62px 100px 168px}#view-orders .orderCompact{padding:18px 8px}#view-orders .orderActions{display:flex;flex-wrap:nowrap;gap:4px;justify-content:flex-start}#view-orders .orderActions button{flex:1 1 0;min-width:0;padding:5px 2px;font-size:11px;min-height:30px;width:auto;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;text-align:center;border-radius:9px;margin:0}#view-orders .orderHead span:last-child{text-align:center}#view-orders .sectionTools{margin-top:-14px}#view-orders #ordersActionMsg:empty{display:none}}
+#view-orders .orderPhone small{color:var(--hd-mut);font-size:11px;white-space:nowrap}
+@media(min-width:641px) and (max-width:1200px){#view-orders .orderGrid{grid-template-columns:1fr 1fr 1.3fr 85px 1fr 70px 95px}#view-orders .orderActions{grid-column:1/-1;justify-content:flex-end}#view-orders .orderHead{display:none}}
+@media(max-width:640px){#view-orders .orderPhone{grid-column:1}}
+@media(min-width:1201px){#view-orders .orderGrid>*{text-align:center}#view-orders .orderHead span{text-align:center}#view-orders .orderCustomer{align-items:center;text-align:center}#view-orders .orderPhone{text-align:center}#view-orders .orderStatus{justify-self:center}#view-orders .orderActions{justify-content:center}}

@@ -162,7 +162,7 @@
         <h2 data-i18n="ordersTitle">الأوردرات</h2>
         <p class="mut" data-i18n="ordersExplain">هنا كل أوردراتك في مكان واحد: اللي نبيه سجّلها من المحادثات واللي سجلتها أنت. الصفحة الرئيسية بتعرض آخر ٥ بس.</p>
         <p class="mut" id="orderScope"></p><button class="ghost" data-action="reloadOrderList" data-i18n="orderReload">إعادة تحميل الأحدث</button>
-        <p id="ordersActionMsg" class="msg" role="status"></p><div class="orderGrid orderHead" aria-hidden="true"><span>العميل / الهاتف</span><span>العنوان</span><span>تاريخ الإنشاء</span><span>المنتج</span><span>الإجمالي</span><span>الحالة</span><span>الإجراء</span></div><div id="orderList"></div><button class="ghost" id="orderMore" data-action="loadMoreOrderList" data-i18n="orderMore" hidden>تحميل أوردرات أقدم</button>
+        <p id="ordersActionMsg" class="msg" role="status"></p><div class="orderGrid orderHead" aria-hidden="true"><span>العميل</span><span>الهاتف</span><span>العنوان</span><span>تاريخ الإنشاء</span><span>المنتج</span><span>الإجمالي</span><span>الحالة</span><span>الإجراء</span></div><div id="orderList"></div><button class="ghost" id="orderMore" data-action="loadMoreOrderList" data-i18n="orderMore" hidden>تحميل أوردرات أقدم</button>
       </div>
       <details class="card" id="manualOrderPanel">
         <summary data-i18n="manualOrderSum">+ سجّل أوردر بنفسك (جاي من تليفون أو واتساب)</summary>
@@ -220,7 +220,7 @@
       </div>
       <div class="card">
         <h2 data-i18n="productsTitle">المنتجات</h2>
-        <label for="pTitle" data-i18n="pTitlePh">اسم المنتج</label><input id="pTitle" placeholder="اسم المنتج" data-i18n-ph="pTitlePh">
+        <label for="pTitle" data-i18n="pTitlePh">اسم المنتج</label><input id="pTitle" placeholder="مثال: تيشيرت قطن" data-i18n-ph="pTitleEx">
         <div class="productFields">
           <label><span data-i18n="pKindLabel">النوع</span><select id="pKind"><option value="goods" data-i18n="pKindGoods">منتج سلعي</option><option value="service" data-i18n="pKindService">خدمة بمواعيد</option></select></label>
           <label><span data-i18n="pPricePh">السعر (جنيه)</span><input id="pPrice" type="number" min="0" step="0.01" placeholder="السعر (جنيه)" data-i18n-ph="pPricePh"></label>
@@ -363,7 +363,7 @@
       <div class="card">
         <h2 data-i18n="calTitle">تقويم المحتوى</h2>
         <p class="mut" data-i18n="calDesc">الجدولة عندنا محاكاة محلية موسومة بس — لا نشر فعلي على أي منصة. خطط المحتوى وطابور المحاكاة في قسم المحتوى.</p>
-        <p class="mut" data-i18n="calExplain">التقويم بيوريك كل بوست في يومه. دوس على أي بوست تفتحه.</p><div id="calUpcoming" class="calUpcoming"></div><div class="row wrap"><span id="calModeBtns" class="seg"><button class="ghost on" data-action="calMode" data-mode="month" data-i18n="calMonthBtn">شهر</button><button class="ghost" data-action="calMode" data-mode="week" data-i18n="calWeekBtn">أسبوع</button></span><label class="fld"><span data-i18n="calMonth">اختار الشهر</span><input id="calMonth" type="month" min="2000-01" max="2099-12"></label><button class="ghost" data-action="loadContentCalendar" data-i18n="calReload">اعرض الشهر ده</button><button class="ghost" data-action="showView" data-view="content" data-i18n="calGoContent">+ اكتب بوست جديد</button></div>
+        <p class="mut" data-i18n="calExplain">التقويم بيوريك كل بوست في يومه. دوس على أي بوست تفتحه.</p><div id="calUpcoming" class="calUpcoming"></div><div class="row wrap"><span id="calModeBtns" class="seg"><button class="ghost on" data-action="calMode" data-mode="month" data-i18n="calMonthBtn">شهر</button><button class="ghost" data-action="calMode" data-mode="week" data-i18n="calWeekBtn">أسبوع</button></span><label class="fld"><span data-i18n="calMonth">اختار الشهر</span><input id="calMonth" type="hidden"><span class="row"><select id="calMonthSel" aria-label="الشهر"></select><select id="calYearSel" aria-label="السنة"></select></span></label><button class="ghost" data-action="loadContentCalendar" data-i18n="calReload">اعرض الشهر ده</button><button class="ghost" data-action="showView" data-view="content" data-i18n="calGoContent">+ اكتب بوست جديد</button></div>
         <p class="mut" data-i18n="calScope">أوقات الجدولة المسجلة بتوقيت القاهرة. يعرض حتى ٢٠٠ عنصر لهذا الشهر، وليس سجل نشر على المنصات.</p><p id="calMsg" role="status" aria-live="polite"></p><div id="contentCalendar"></div>
       </div>
     </section>
